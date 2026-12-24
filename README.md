@@ -1,3 +1,7 @@
+<!-- ha-marketplace:exclude-start -->
+<img src="custom_components/list_or_pick/brand/icon@2x.png" alt="" width="96">
+<!-- ha-marketplace:exclude-end -->
+
 # List or Pick for Home Assistant
 
 Decide on dinner, a movie or anything else, together. [List or Pick](https://listorpick.com) lets
