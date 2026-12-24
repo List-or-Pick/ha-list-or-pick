@@ -8,8 +8,9 @@ My wife and I are indecisive, especially when it comes to where to eat or what s
 
 This integration brings your [List or Pick](https://listorpick.com) lists into Home Assistant. The whole house can vote from a dashboard, a phone notification or a QR code, and your automations can react to the winner.
 
-List or Pick is a cloud service. Free accounts can create 3 lists a month, including the
-ones from Home Assistant, and Premium removes that limit. Voting is always free. Premium helps
+List or Pick is a cloud service. Free accounts can create 5 lists a month while Home
+Assistant is connected, and 3 otherwise. Lists from the app and the website count too. Premium
+removes that limit. Voting is always free. Premium helps
 cover what it costs to run List or Pick, such as hosting and the place, movie and TV information
 in the apps.
 

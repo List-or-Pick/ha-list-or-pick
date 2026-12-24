@@ -5,8 +5,8 @@ blueprint:
     first items of a to-do list, or the ones you enter here.
 
 
-    Free accounts include 3 lists a month, and a weekly pick needs 4 or 5. Nothing starts when
-    no lists are left.
+    Free accounts include 5 lists a month while Home Assistant is connected, which is enough for
+    one pick a week. Lists you create elsewhere count too. Nothing starts when no lists are left.
   domain: automation
   author: List or Pick
   source_url: https://github.com/List-or-Pick/ha-list-or-pick/blob/main/blueprints/automation/list_or_pick/weekly_pick_night.yaml
