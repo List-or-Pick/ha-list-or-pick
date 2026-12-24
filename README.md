@@ -103,6 +103,8 @@ data:
 
 ## The Tonight card
 
+At our house, the Tonight card gets the most use on family movie night. We put up two or three movies and everyone votes. Our kids don't have their own devices, so they make their picks on the dashboard in the kitchen. We usually have a meal plan, but on some nights we use the card to choose which of those meals to make.
+
 The card comes with the integration, so there is nothing else to install. Edit a dashboard, add a
 card and search for **List or Pick: Tonight**. If it isn't there right after installing, refresh the
 browser.
