@@ -183,6 +183,11 @@ After you vote or use an action in Home Assistant, it updates right away.
 ## Troubleshooting
 
 - **Entities are unavailable.** List or Pick can't be reached. They come back by themselves.
+- **A new list or vote doesn't show up right away.** Changes made in the app or on the website
+  usually appear within a minute while a list is open. When nothing is open, a new list can take
+  about 5 minutes. Home Assistant checks List or Pick for changes on a schedule, and checks less
+  often when there is nothing to vote on. To check now, open the integration's page and choose
+  **Reload** in its menu. Votes made in Home Assistant show up right away.
 - **Home Assistant asks you to connect again.** The connection was removed under
   **Settings > Connected apps** in List or Pick. Approve a new code with the same account.
 - **Something else.** Download the diagnostics from the integration's page and
