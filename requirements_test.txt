@@ -1,3 +1,5 @@
+# The test kit needs the version that its Home Assistant release uses
+habluetooth==7.1.2
 mypy
 pytest-cov
 pytest-homeassistant-custom-component==0.13.375
