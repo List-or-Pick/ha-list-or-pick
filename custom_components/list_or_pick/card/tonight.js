@@ -204,6 +204,9 @@ const loadFonts = () => {
   }
 };
 
+// The server decides within a minute after the closing time
+const closing = (pick) => pick.closes_at && new Date(pick.closes_at) - Date.now() < 15000;
+
 const remaining = (closesAt) => {
   const minutes = Math.ceil((new Date(closesAt) - Date.now()) / 60000);
   if (minutes <= 0) return "Closing now";
@@ -580,7 +583,9 @@ class ListOrPickTonight extends HTMLElement {
               : several
                 ? "Tap who you are, then your choice."
                 : voters.length && voters.every((v) => v.voted)
-                  ? "Everyone here voted. Waiting for the rest."
+                  ? closing(pick)
+                    ? "Everyone here voted. Picking the winner."
+                    : "Everyone here voted. Waiting for the rest."
                   : "Waiting for votes.",
           ),
       this.#problem(),

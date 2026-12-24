@@ -53,6 +53,7 @@ creator and other voters. You can add or change voters later on the integration'
 | Picks to show | Picks you created, picks shared with you, or both |
 | Keep finished picks | 12, 24 or 48 hours after a pick is decided |
 | Names of voters | How names appear in the votes sensor: first letter, full name or hidden |
+| Close when everyone at home has voted | On by default. Closes a group pick you created once everyone set up as a voter has voted, if there are at least two of them. Turn it off if people outside your home vote too |
 | Closing soon | How long before the deadline the `closing_soon` event fires |
 | Shortest time between updates | Slows updates down. With 0, List or Pick decides |
 
@@ -115,7 +116,8 @@ card and search for **List or Pick: Tonight**. If it isn't there right after ins
 browser.
 
 It shows the open pick that closes soonest. Tap who you are, tap your choice, and confirm. With
-several open picks you can switch between them. When a pick is decided, the winner takes over the
+several open picks you can switch between them. Once everyone at home has voted, the pick closes and
+the winner appears within about a minute. You can [turn that off](#options). When a pick is decided, the winner takes over the
 card. Administrators can start a new pick and break ties on the card.
 
 ```yaml

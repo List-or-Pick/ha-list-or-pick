@@ -40,6 +40,8 @@ NAMES_HIDDEN = "hidden"
 CONF_CLOSING_SOON_MINUTES = "closing_soon_minutes"
 DEFAULT_CLOSING_SOON_MINUTES = 30
 CONF_MIN_POLL_SECONDS = "min_poll_seconds"
+CONF_CLOSE_WHEN_VOTED = "close_when_voted"
+DEFAULT_CLOSE_WHEN_VOTED = True
 
 MIN_POLL = timedelta(seconds=15)
 MAX_POLL = timedelta(seconds=900)

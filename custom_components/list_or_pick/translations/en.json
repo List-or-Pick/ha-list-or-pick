@@ -115,6 +115,7 @@
           "show": "Picks to show",
           "keep_hours": "Keep finished picks",
           "voter_names": "Names of voters",
+          "close_when_voted": "Close when everyone at home has voted",
           "closing_soon_minutes": "Closing soon",
           "min_poll_seconds": "Shortest time between updates"
         },
@@ -122,6 +123,7 @@
           "show": "Which picks get a device.",
           "keep_hours": "How long a decided pick stays.",
           "voter_names": "How names appear in the votes sensor. They can end up in your history and in what assistants can read.",
+          "close_when_voted": "For group picks you created, with at least two voters at home. Turn this off if people outside your home vote too, because they can't vote after a pick closes.",
           "closing_soon_minutes": "When to announce that a pick is about to close.",
           "min_poll_seconds": "With 0, updates come faster while a vote is running and slower at other times."
         }

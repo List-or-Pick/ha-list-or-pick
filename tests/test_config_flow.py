@@ -182,6 +182,7 @@ async def test_options(hass: HomeAssistant, server: Any, loaded: Any) -> None:
             "show": "created",
             "keep_hours": "48",
             "voter_names": "full",
+            "close_when_voted": False,
             "closing_soon_minutes": "60",
             "min_poll_seconds": 300,
         },

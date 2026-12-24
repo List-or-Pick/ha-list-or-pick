@@ -37,6 +37,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    CONF_CLOSE_WHEN_VOTED,
     CONF_CLOSING_SOON_MINUTES,
     CONF_DISPLAY_NAME,
     CONF_IS_ACCOUNT_HOLDER,
@@ -49,6 +50,7 @@ from .const import (
     CONF_TABLET_VOTING,
     CONF_VOTER_KEY,
     CONF_VOTER_NAMES,
+    DEFAULT_CLOSE_WHEN_VOTED,
     DEFAULT_CLOSING_SOON_MINUTES,
     DEFAULT_KEEP_HOURS,
     DOMAIN,
@@ -411,6 +413,12 @@ class ListOrPickOptionsFlow(OptionsFlowWithReload):
                         NAMES_INITIAL,
                         [NAMES_INITIAL, NAMES_FULL, NAMES_HIDDEN],
                     ),
+                    vol.Required(
+                        CONF_CLOSE_WHEN_VOTED,
+                        default=options.get(
+                            CONF_CLOSE_WHEN_VOTED, DEFAULT_CLOSE_WHEN_VOTED
+                        ),
+                    ): BooleanSelector(),
                     **choice(
                         CONF_CLOSING_SOON_MINUTES,
                         str(DEFAULT_CLOSING_SOON_MINUTES),

@@ -1,6 +1,7 @@
 """Fetches the account and its picks."""
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta
 import itertools
 import random
@@ -13,13 +14,15 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .activity import Activity, ActivityTracker
+from .activity import CLOSING_SOON, Activity, ActivityTracker
 from .const import (
+    CONF_CLOSE_WHEN_VOTED,
     CONF_CLOSING_SOON_MINUTES,
     CONF_KEEP_HOURS,
     CONF_MIN_POLL_SECONDS,
     CONF_SERVER,
     CONF_SHOW,
+    DEFAULT_CLOSE_WHEN_VOTED,
     DEFAULT_CLOSING_SOON_MINUTES,
     DEFAULT_KEEP_HOURS,
     DOMAIN,
@@ -39,14 +42,16 @@ from .pylistorpick import (
     Pick,
     Snapshot,
 )
-from .pylistorpick.models import GROUP, TIE_PENDING
+from .pylistorpick.models import ACTIVE, GROUP, TIE_PENDING
 from .util import share_url
-from .voters import HouseholdVoter, household
+from .voters import HouseholdVoter, everyone_voted, household
 
 type ListOrPickConfigEntry = ConfigEntry[ListOrPickCoordinator]
 
 # Missing once can be the server catching up right after a pick was created
 MISSES_BEFORE_REMOVAL = 2
+# The server only accepts a closing time in the future
+CLOSE_DELAY = timedelta(seconds=10)
 
 
 class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
@@ -77,6 +82,8 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
         self._numbers = itertools.count()
         self.account_device_id: str | None = None
         self._misses: dict[str, int] = {}
+        # Picks closed here because everyone at home voted, and when
+        self._closing: dict[str, datetime] = {}
         self._tracker = ActivityTracker()
         self._activity_listeners: list[Callable[[Activity], None]] = []
 
@@ -158,13 +165,6 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
                 translation_placeholders={"error": str(err)},
             ) from err
 
-        seconds = max(
-            snapshot.recommended_poll_seconds, options.get(CONF_MIN_POLL_SECONDS, 0)
-        )
-        seconds = min(max(seconds, MIN_POLL.total_seconds()), MAX_POLL.total_seconds())
-        # Spread homes out, so they don't all ask at the same moment
-        self.update_interval = timedelta(seconds=seconds * random.uniform(0.9, 1.1))
-
         show = options.get(CONF_SHOW, SHOW_BOTH)
         self.picks = {
             pick.id: pick
@@ -173,21 +173,87 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
             or (pick.my_role == "creator") == (show == SHOW_CREATED)
         }
         self._update_devices()
-        activities = self._tracker.update(
-            list(self.picks.values()),
-            household(self.config_entry),
-            timedelta(
-                minutes=options.get(
-                    CONF_CLOSING_SOON_MINUTES, DEFAULT_CLOSING_SOON_MINUTES
-                )
-            ),
-            dt_util.utcnow(),
+        voters = household(self.config_entry)
+        activities = [
+            activity
+            for activity in self._tracker.update(
+                list(self.picks.values()),
+                voters,
+                timedelta(
+                    minutes=options.get(
+                        CONF_CLOSING_SOON_MINUTES, DEFAULT_CLOSING_SOON_MINUTES
+                    )
+                ),
+                dt_util.utcnow(),
+            )
+            if activity.type != CLOSING_SOON or not self._is_closing(activity.pick)
+        ]
+        if options.get(CONF_CLOSE_WHEN_VOTED, DEFAULT_CLOSE_WHEN_VOTED):
+            await self._async_close_voted(voters)
+
+        seconds = max(
+            # The server decides a closed pick within a minute
+            0
+            if any(self._is_closing(pick) for pick in self.picks.values())
+            else snapshot.recommended_poll_seconds,
+            options.get(CONF_MIN_POLL_SECONDS, 0),
         )
+        seconds = min(max(seconds, MIN_POLL.total_seconds()), MAX_POLL.total_seconds())
+        # Spread homes out, so they don't all ask at the same moment
+        self.update_interval = timedelta(seconds=seconds * random.uniform(0.9, 1.1))
+
         if activities:
             # Runs once the entities show the new data, so that an automation
             # started by an event never reads an old state
             self.hass.loop.call_soon(self._async_tell_activity, activities)
         return snapshot
+
+    def _is_closing(self, pick: Pick) -> bool:
+        """Return whether a pick was closed here and waits for the server to decide it.
+
+        Someone can still give it a later closing time, which reopens it.
+        """
+        closes_at = self._closing.get(pick.id)
+        return bool(
+            closes_at
+            and pick.status == ACTIVE
+            and pick.due_date
+            and pick.due_date <= closes_at
+        )
+
+    async def _async_close_voted(self, voters: list[HouseholdVoter]) -> None:
+        """Close the account's own group picks once everyone at home has voted.
+
+        This moves the closing time to now instead of choosing the winner, so the server
+        counts the votes and handles ties the way it always does.
+        """
+        self._closing = {
+            pick_id: closes_at
+            for pick_id, closes_at in self._closing.items()
+            if pick_id in self.picks
+        }
+        # With one voter, that person's own vote would end every vote with friends
+        if len(voters) < 2:
+            return
+        for pick in list(self.picks.values()):
+            closes_at = dt_util.utcnow() + CLOSE_DELAY
+            if (
+                pick.picker_mode != GROUP
+                or pick.status != ACTIVE
+                or not pick.can_extend
+                or pick.id in self._closing
+                or (pick.due_date and pick.due_date <= closes_at)
+                or not everyone_voted(voters, pick)
+            ):
+                continue
+            try:
+                await self.client.extend(pick.id, closes_at)
+            except ListOrPickError as err:
+                # The next update tries again
+                LOGGER.debug("Could not close %s: %s", pick.id, err)
+                continue
+            self._closing[pick.id] = closes_at
+            self.picks[pick.id] = replace(pick, due_date=closes_at)
 
     @callback
     def _async_tell_activity(self, activities: list[Activity]) -> None:
