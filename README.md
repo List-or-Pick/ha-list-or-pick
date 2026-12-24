@@ -7,7 +7,9 @@
 My wife and I are indecisive, especially when it comes to where to eat or what show to watch. So we came up with a simple fix: "Do you want to list, or pick?" One of us would list a few options, and the other had to pick one. We were playing List or Pick long before it was an app. It works because "Where should we eat?" has endless answers, but "Which of these three?" is easy, and we both get a say. The app works the same way: make a short list, send it to someone, and let them pick. Use it for restaurants, shows, movies, games, or anything else you can't settle on. I built it with my co-founder, Dave, and it's available on iOS, Android, and the web.
 
 List or Pick is a cloud service. Free accounts can create 3 lists a month, including the
-ones from Home Assistant, and Premium removes that limit. Voting is always free.
+ones from Home Assistant, and Premium removes that limit. Voting is always free. Premium helps
+cover what it costs to run List or Pick, such as hosting and the place, movie and TV information
+in the apps.
 
 ![The Tonight card while people vote, and after a winner is picked](docs/images/tonight-card.png)
 
