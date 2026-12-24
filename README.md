@@ -205,6 +205,10 @@ doesn't receive information about your devices, sensors, automations or who is a
 You can see and disconnect your Home Assistant on the List or Pick website, under
 **Settings > Connected apps**. The [privacy policy](https://listorpick.com/privacy) applies.
 
+## How it was made
+
+Built with help from AI (Claude), and tested in the author's own home.
+
 ## License
 
 [Apache 2.0](LICENSE). This integration is made by List or Pick. It is not made or supported by the
