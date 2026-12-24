@@ -8,7 +8,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .conftest import GROUP_ID
+from .conftest import API, GROUP_ID
 
 PATH = f"/api/lists/{GROUP_ID}/due-date"
 VOTED = {
@@ -52,6 +52,26 @@ async def test_closes_once(
     await refresh()
     assert len(server.calls("PUT", PATH)) == 1
     assert loaded.runtime_data.update_interval > timedelta(seconds=50)
+
+
+async def test_decides_at_once(server: Any, loaded: Any, refresh: Any) -> None:
+    path = f"{API}/picks/{GROUP_ID}/close-by-votes"
+    server.features.append("close_by_votes")
+    # The server doesn't see the last vote yet
+    server.answer("POST", path, 409, {"message": "Try again"})
+    server.answer("POST", path, 204)
+    server.pick["votes"] = VOTED
+    await refresh()
+    assert loaded.runtime_data.update_interval > timedelta(seconds=10)
+    await refresh()
+    assert server.calls("POST", path) == [{"expectedVotes": 2}] * 2
+    assert not server.calls("PUT", PATH)
+    # Looks for the winner right away, once
+    assert loaded.runtime_data.update_interval == timedelta(seconds=2)
+    server.pick["dueDate"] = dt_util.utcnow().isoformat()
+    await refresh()
+    assert loaded.runtime_data.update_interval > timedelta(seconds=10)
+    assert len(server.calls("POST", path)) == 2
 
 
 async def test_tries_again(server: Any, loaded: Any, refresh: Any) -> None:

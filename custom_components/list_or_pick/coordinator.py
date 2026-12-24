@@ -52,6 +52,8 @@ type ListOrPickConfigEntry = ConfigEntry[ListOrPickCoordinator]
 MISSES_BEFORE_REMOVAL = 2
 # The server only accepts a closing time in the future
 CLOSE_DELAY = timedelta(seconds=10)
+# How soon to look for the result of a pick that was just decided
+RESULT_DELAY = timedelta(seconds=2)
 
 
 class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
@@ -188,11 +190,14 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
             )
             if activity.type != CLOSING_SOON or not self._is_closing(activity.pick)
         ]
-        if options.get(CONF_CLOSE_WHEN_VOTED, DEFAULT_CLOSE_WHEN_VOTED):
-            await self._async_close_voted(voters)
+        decided = options.get(
+            CONF_CLOSE_WHEN_VOTED, DEFAULT_CLOSE_WHEN_VOTED
+        ) and await self._async_close_voted(
+            voters, "close_by_votes" in snapshot.capabilities.features
+        )
 
         seconds = max(
-            # The server decides a closed pick within a minute
+            # The result of a closed pick can come any moment
             0
             if any(self._is_closing(pick) for pick in self.picks.values())
             else snapshot.recommended_poll_seconds,
@@ -200,7 +205,11 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
         )
         seconds = min(max(seconds, MIN_POLL.total_seconds()), MAX_POLL.total_seconds())
         # Spread homes out, so they don't all ask at the same moment
-        self.update_interval = timedelta(seconds=seconds * random.uniform(0.9, 1.1))
+        self.update_interval = (
+            RESULT_DELAY
+            if decided
+            else timedelta(seconds=seconds * random.uniform(0.9, 1.1))
+        )
 
         if activities:
             # Runs once the entities show the new data, so that an automation
@@ -221,12 +230,16 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
             and pick.due_date <= closes_at
         )
 
-    async def _async_close_voted(self, voters: list[HouseholdVoter]) -> None:
+    async def _async_close_voted(
+        self, voters: list[HouseholdVoter], at_once: bool
+    ) -> bool:
         """Close the account's own group picks once everyone at home has voted.
 
-        This moves the closing time to now instead of choosing the winner, so the server
-        counts the votes and handles ties the way it always does.
+        The server counts the votes and handles ties. A server that can't do that at once
+        gets a closing time of now, and decides within a minute. Returns whether a pick
+        was decided at once.
         """
+        decided = False
         self._closing = {
             pick_id: closes_at
             for pick_id, closes_at in self._closing.items()
@@ -234,7 +247,7 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
         }
         # With one voter, that person's own vote would end every vote with friends
         if len(voters) < 2:
-            return
+            return False
         for pick in list(self.picks.values()):
             closes_at = dt_util.utcnow() + CLOSE_DELAY
             if (
@@ -247,13 +260,18 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
             ):
                 continue
             try:
-                await self.client.extend(pick.id, closes_at)
+                if at_once:
+                    await self.client.close_by_votes(pick.id, pick.votes.total)
+                    decided = True
+                else:
+                    await self.client.extend(pick.id, closes_at)
             except ListOrPickError as err:
                 # The next update tries again
                 LOGGER.debug("Could not close %s: %s", pick.id, err)
                 continue
             self._closing[pick.id] = closes_at
             self.picks[pick.id] = replace(pick, due_date=closes_at)
+        return decided
 
     @callback
     def _async_tell_activity(self, activities: list[Activity]) -> None:

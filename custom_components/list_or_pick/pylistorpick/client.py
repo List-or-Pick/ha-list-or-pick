@@ -332,6 +332,17 @@ class ListOrPickClient:
             json={"selectedItemId": option_id},
         )
 
+    async def close_by_votes(self, pick_id: str, expected_votes: int) -> None:
+        """End voting now and let the votes decide.
+
+        The server refuses while it sees fewer votes than expected.
+        """
+        await self._call(
+            "POST",
+            f"{INTEGRATION}/picks/{quote(pick_id, safe='')}/close-by-votes",
+            json={"expectedVotes": expected_votes},
+        )
+
     async def extend(self, pick_id: str, closes_at: datetime) -> None:
         """Change when voting closes."""
         await self._call(
