@@ -199,8 +199,11 @@ Marketplace. This also disconnects Home Assistant from your account.
 
 List or Pick receives the name of your Home Assistant, the versions of Home Assistant and the
 integration, the picks you start or change, and the names and votes of the people who vote. It
-doesn't receive anything else about your home. You can see and disconnect your Home Assistant under **Settings > Connected apps**
-in List or Pick. The [privacy policy](https://listorpick.com/privacy) applies.
+also receives a random ID for each voter and the IP address your Home Assistant connects from. It
+doesn't receive information about your devices, sensors, automations or who is at home.
+
+You can see and disconnect your Home Assistant on the List or Pick website, under
+**Settings > Connected apps**. The [privacy policy](https://listorpick.com/privacy) applies.
 
 ## License
 
