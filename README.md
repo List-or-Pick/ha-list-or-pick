@@ -140,18 +140,46 @@ automation from them under **Settings > Automations & scenes > Blueprints**.
 
 For **Vote by phone**, set a notification action for each voter on the integration's page first.
 
+To build your own, use the **Activity** entity. This one shows a notification in Home Assistant when
+a pick is decided:
+
+```yaml
+alias: Announce the winner
+triggers:
+  - trigger: state
+    entity_id: event.list_or_pick_alex_activity
+    not_from: [unavailable, unknown]
+    not_to: [unavailable, unknown]
+conditions:
+  - condition: state
+    entity_id: event.list_or_pick_alex_activity
+    attribute: event_type
+    state: winner
+actions:
+  - action: notify.persistent_notification
+    data:
+      title: "{{ trigger.to_state.attributes.title }}"
+      message: "The winner is {{ trigger.to_state.attributes.winner }}."
+```
+
 ## Updates
 
-The integration asks List or Pick for changes. It asks more often while a vote is running and less
-often at other times. After you vote or use an action, it updates right away.
+The integration asks List or Pick for changes, usually:
+
+- every 30 seconds while there is a tie, or a group vote closes within an hour
+- every minute while any other pick is open
+- every 5 minutes when nothing is open
+
+After you vote or use an action in Home Assistant, it updates right away.
 
 ## Limitations
 
 - Lists created from Home Assistant have text options only. Places and movies need the app or the
   website.
 - People at home without an account can vote on open group picks only.
-- Someone can vote at home and vote again by scanning the QR code, because List or Pick can't tell
-  that it is the same person.
+- Someone can vote at home and vote again with the pick's share link or its **Voting QR code** entity,
+  because List or Pick can't tell that it is the same person. The QR code on the card doesn't have
+  this problem.
 
 ## Troubleshooting
 
@@ -165,5 +193,16 @@ often at other times. After you vote or use an action, it updates right away.
 ## Remove
 
 Open the integration's page, choose **Delete** in its menu, and then remove it from the
-Marketplace. This also
-disconnects Home Assistant from your account.
+Marketplace. This also disconnects Home Assistant from your account.
+
+## Privacy
+
+List or Pick receives the name of your Home Assistant, the versions of Home Assistant and the
+integration, the picks you start or change, and the names and votes of the people who vote. It
+doesn't receive anything else about your home. You can see and disconnect your Home Assistant under **Settings > Connected apps**
+in List or Pick. The [privacy policy](https://listorpick.com/privacy) applies.
+
+## License
+
+[Apache 2.0](LICENSE). This integration is made by List or Pick. It is not made or supported by the
+Home Assistant project.
