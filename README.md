@@ -204,7 +204,18 @@ You can see and disconnect your Home Assistant on the List or Pick website, unde
 
 ## How it was made
 
-Built with help from AI (Claude), and tested in the author's own home.
+List or Pick started in late 2025. I built the first version of the website and the service
+behind it, and Dave built the iOS and Android apps. We both use Claude, an AI assistant, to help
+write the code.
+
+For this integration, Claude did most of the hands-on work. I decided what it should do, and
+Claude wrote the code, the tests and much of this page. I run it on the Home Assistant in my own
+home, which is where I try out changes.
+
+Every change also goes through automated checks: the integration's own tests, and the validation
+that Home Assistant and its Marketplace provide for custom integrations. If something doesn't
+work in your home, please
+[open an issue](https://github.com/List-or-Pick/ha-list-or-pick/issues).
 
 ## License
 
