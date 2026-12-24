@@ -86,7 +86,7 @@ button:disabled { cursor: default; }
 .quiet { background: var(--lop-tile); }
 .main:disabled { opacity: 0.5; }
 .qr { display: flex; align-items: center; gap: 12px; margin-top: auto; font-size: 14px; }
-.qr img { width: 84px; height: 84px; border-radius: 8px; background: #fff; }
+.qr img { width: 120px; height: 120px; border-radius: 8px; background: #fff; }
 .error { color: var(--lop-text); border-left: 4px solid var(--lop-accent); padding-left: 10px; }
 .winner {
   display: grid; place-items: center; gap: 6px; padding: 26px 16px; text-align: center;
@@ -461,7 +461,11 @@ class ListOrPickTonight extends HTMLElement {
                   : "Waiting for votes.",
           ),
       this.#problem(),
-      this.#qr(pick.qr_image, "Not home? Scan to vote on your phone."),
+      // A personal code counts as the same vote as this card. The open one is only for homes
+      // without voters, because whoever scans that can vote again.
+      voter?.qr_image
+        ? this.#qr(voter.qr_image, `Or scan to vote as ${voter.name} on your phone.`)
+        : !pick.household.length && this.#qr(pick.qr_image, "Scan to vote on your phone."),
     ];
   }
 

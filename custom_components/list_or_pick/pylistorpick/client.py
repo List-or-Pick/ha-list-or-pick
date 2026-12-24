@@ -1,9 +1,12 @@
 """HTTP client."""
 
 import asyncio
+import base64
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+import hashlib
+import hmac
 from http import HTTPStatus
 from typing import Any
 from urllib.parse import quote
@@ -25,6 +28,7 @@ from .models import CreatedPick, LinkedAccount, Option, Snapshot, parse_time
 
 TIMEOUT = aiohttp.ClientTimeout(total=20)
 INTEGRATION = "/api/integrations/v1"
+OWNER = "owner"
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,6 +173,10 @@ async def poll_for_token(
     raise ListOrPickLinkExpiredError
 
 
+def _base64(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).decode().rstrip("=")
+
+
 class ListOrPickClient:
     """Calls for a connected account."""
 
@@ -187,6 +195,7 @@ class ListOrPickClient:
             "Authorization": f"Bearer {token}",
             "User-Agent": user_agent,
         }
+        self._token = token
         self._etag: str | None = None
         self._snapshot: Snapshot | None = None
         self._snapshot_hours: int | None = None
@@ -236,6 +245,29 @@ class ListOrPickClient:
         response = await self._call("GET", f"{INTEGRATION}/status")
         version: str | None = (response.body or {}).get("minSupportedVersion")
         return version
+
+    def voter_link_token(self, pick_id: str, voter_key: str, voter_name: str) -> str:
+        """Return the secret part of a voting link for one person and one pick.
+
+        A vote made with it is the same vote as one cast here for that person. Use OWNER
+        as the key for the account itself. The server checks the signature against this
+        token, so disconnecting ends the links.
+        """
+        _, _, _, token_id, secret = self._token.split("_", 4)
+        signature = hmac.digest(
+            hashlib.sha256(secret.encode()).hexdigest().encode(),
+            f"voter-link:v1:{pick_id}:{voter_key}:{voter_name}".encode(),
+            "sha256",
+        )[:16]
+        return ".".join(
+            (
+                "vl1",
+                _base64(bytes.fromhex(token_id)),
+                voter_key,
+                _base64(voter_name.encode()),
+                _base64(signature),
+            )
+        )
 
     async def disconnect(self) -> None:
         """Revoke this token."""

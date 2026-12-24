@@ -5,8 +5,8 @@ someone make a list of two or three options and everyone else vote. This integra
 picks into Home Assistant, so the whole house can vote from a dashboard, a phone notification or a
 QR code, and automations can react to the winner.
 
-List or Pick is a cloud service. It is free to use. Lists you create from Home Assistant count
-toward your monthly lists. Voting is unlimited.
+List or Pick is a cloud service. Free accounts can create 3 lists a month, including the
+ones from Home Assistant, and Premium removes that limit. Voting is always free.
 
 > This integration is still being built and is not released yet.
 
@@ -104,6 +104,11 @@ type: custom:list-or-pick-tonight
 entity: sensor.list_or_pick_alex_tonight
 theme: brand # or ha, to use the colors of your Home Assistant theme
 ```
+
+The QR code on the card belongs to whoever is selected. Scanning it votes as that person, so nobody
+gets a second vote on their phone. Notifications work the same way. To let visitors vote, show the
+**Voting QR code** entity of the pick or send them its share link: they vote under their own name.
+Someone at home could use that too, so keep it for visitors.
 
 To keep someone off a shared dashboard, turn off **Can vote on a shared dashboard** for that voter.
 

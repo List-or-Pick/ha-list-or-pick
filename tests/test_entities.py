@@ -18,7 +18,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.util import dt as dt_util
 
-from .conftest import API, GROUP_ID, SINGLE_ID, USER_ID
+from .conftest import API, GROUP_ID, SINGLE_ID, TOKEN, USER_ID
 
 ACTIVITY = "event.list_or_pick_alex_activity"
 
@@ -313,7 +313,7 @@ async def test_diagnostics(hass: HomeAssistant, loaded: Any, hass_client: Any) -
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded)
     text = str(result)
     for secret in (
-        "secret-token",
+        TOKEN,
         "Alex",
         "Sam",
         "key-sam",

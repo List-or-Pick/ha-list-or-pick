@@ -295,6 +295,9 @@ def _describe(coordinator: ListOrPickCoordinator, pick: Pick) -> dict[str, Any]:
                 "voted": voter.has_voted(pick),
                 "can_vote": voter.can_vote(pick),
                 "tablet_voting": voter.tablet_voting,
+                "vote_url": coordinator.voter_url(pick, voter, "card")
+                if voter.tablet_voting
+                else None,
             }
             for voter in household(coordinator.config_entry)
         ],
@@ -332,6 +335,9 @@ async def _async_get_picks(call: ServiceCall) -> ServiceResponse:
         def add_qr() -> None:
             for pick in picks:
                 pick["qr_image"] = qr_image(share_url(pick["share_url"], "card"))
+                for voter in pick["household"]:
+                    if url := voter["vote_url"]:
+                        voter["qr_image"] = qr_image(url)
             for account in accounts:
                 account["start_qr_image"] = qr_image(account["start_url"])
 
@@ -345,7 +351,16 @@ async def _async_get_vote_requests(call: ServiceCall) -> ServiceResponse:
     Blueprints send them. This integration never sends a notification itself.
     """
     coordinator, pick = _find_pick(call)
-    url = share_url(pick.share_url, "notification")
+
+    def link(voter: HouseholdVoter) -> str:
+        # The account holder is signed in on their phone, and the plain link opens the app
+        personal = (
+            None
+            if voter.is_account_holder
+            else coordinator.voter_url(pick, voter, "notification")
+        )
+        return personal or share_url(pick.share_url, "notification")
+
     requests: list[JsonValueType] = [
         {
             "person": voter.person,
@@ -355,8 +370,8 @@ async def _async_get_vote_requests(call: ServiceCall) -> ServiceResponse:
             "message": " / ".join(option.name for option in pick.options),
             "data": {
                 "tag": f"list_or_pick_{pick.id}",
-                "url": url,
-                "clickAction": url,
+                "url": link(voter),
+                "clickAction": link(voter),
                 "actions": [
                     {
                         "action": f"{VOTE_ACTION_PREFIX}:{pick.id}:{index}:{voter.id}",
@@ -410,7 +425,7 @@ async def _async_track_shared_pick(call: ServiceCall) -> ServiceResponse:
     match [part for part in urlparse(link).path.split("/") if part]:
         case [*_, "share", share_code]:
             opened = coordinator.client.open_shared(pick_id=None, share_code=share_code)
-        case [*_, "pick" | "list", pick_id]:
+        case [*_, "pick" | "list" | "vote", pick_id]:
             opened = coordinator.client.open_shared(pick_id=pick_id, share_code=None)
         case [code] if "://" not in link:
             # A list id is a UUID. Share codes are shorter.

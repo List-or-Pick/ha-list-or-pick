@@ -31,6 +31,7 @@ from .const import (
     WEBSITES,
 )
 from .pylistorpick import (
+    OWNER,
     ListOrPickAuthError,
     ListOrPickClient,
     ListOrPickError,
@@ -38,7 +39,9 @@ from .pylistorpick import (
     Pick,
     Snapshot,
 )
-from .voters import household
+from .pylistorpick.models import GROUP
+from .util import share_url
+from .voters import HouseholdVoter, household
 
 type ListOrPickConfigEntry = ConfigEntry[ListOrPickCoordinator]
 
@@ -87,6 +90,21 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
     def website(self) -> str:
         """Return the website that belongs to the server."""
         return WEBSITES[self.config_entry.data[CONF_SERVER]]
+
+    def voter_url(self, pick: Pick, voter: HouseholdVoter, medium: str) -> str | None:
+        """Return a link that votes as one person at home, so they can't vote twice.
+
+        None when they can't vote, or can only do that by signing in.
+        """
+        if (
+            pick.picker_mode != GROUP
+            or not voter.can_vote(pick)
+            or "voter_links" not in self.data.capabilities.features
+        ):
+            return None
+        key = OWNER if voter.is_account_holder else voter.key
+        token = self.client.voter_link_token(pick.id, key, voter.name)
+        return f"{share_url(f'{self.website}/vote/{pick.id}', medium)}#{token}"
 
     @property
     def featured_pick(self) -> Pick | None:

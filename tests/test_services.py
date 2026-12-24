@@ -8,6 +8,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockUser
 
 from custom_components.list_or_pick.const import DOMAIN
+from custom_components.list_or_pick.pylistorpick import ListOrPickClient
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import (
     HomeAssistantError,
@@ -155,7 +156,9 @@ async def test_vote_requests(server: Any, call: Any, refresh: Any) -> None:
     assert alex["notify_action"] is None
     assert sam["notify_action"] == "notify.mobile_app_sam"
     assert sam["message"] == "Tacos / Ramen / Pizza"
-    assert "utm_medium=notification" in sam["data"]["url"]
+    assert "utm_medium=notification#vl1." in sam["data"]["url"]
+    # The account holder is signed in, so theirs opens the app
+    assert f"/pick/{GROUP_ID}?" in alex["data"]["url"]
     actions = sam["data"]["actions"]
     assert [action["title"] for action in actions] == ["Tacos", "Ramen", "Pizza"]
 
@@ -190,6 +193,50 @@ async def test_get_picks_with_qr(call: Any) -> None:
     result = await call("get_picks", response=True, include_qr=True)
     assert result["picks"][0]["qr_image"].startswith("data:image/svg+xml")
     assert result["accounts"][0]["start_qr_image"].startswith("data:image/svg+xml")
+    assert all("qr_image" in voter for voter in result["picks"][0]["household"])
+
+
+async def test_personal_links(server: Any, call: Any, refresh: Any) -> None:
+    async def links(pick: int = 0) -> list[str | None]:
+        result = await call("get_picks", response=True)
+        return [voter["vote_url"] for voter in result["picks"][pick]["household"]]
+
+    alex, sam = await links()
+    assert alex
+    assert sam
+    assert ".owner." in alex
+    assert ".key-sam." in sam
+    assert f"/vote/{GROUP_ID}?utm_source=home_assistant&utm_medium=card#vl1." in sam
+    # One vote decides a SINGLE pick, so that takes signing in
+    assert await links(1) == [None, None]
+
+    # Someone who voted doesn't need one
+    server.pick["votes"]["household"] = [{"voterKey": "key-sam", "voterName": "Sam"}]
+    await refresh()
+    assert (await links())[1] is None
+
+    # A server that doesn't know them would count each as another guest
+    server.features = ["household_votes"]
+    await refresh()
+    assert await links() == [None, None]
+
+
+def test_link_signature() -> None:
+    """The same example is in the server's tests, so the two sides can't drift apart."""
+    client = ListOrPickClient(
+        None,  # type: ignore[arg-type]
+        "",
+        "lop_it_live_00112233445566778899aabbccddeeff_test-secret",
+        user_agent="",
+    )
+    assert client.voter_link_token(
+        "6f1c1c3e-0000-4000-8000-000000000001",
+        "0123456789abcdef0123456789abcdef",
+        "Zoë",
+    ) == (
+        "vl1.ABEiM0RVZneImaq7zN3u_w.0123456789abcdef0123456789abcdef"
+        ".Wm_Dqw.JfwGmSjARc9Aqhd3wv2EDg"
+    )
 
 
 async def test_close(hass: HomeAssistant, server: Any, call: Any, refresh: Any) -> None:

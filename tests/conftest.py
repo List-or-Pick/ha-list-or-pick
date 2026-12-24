@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 
 API = "/api/integrations/v1"
 USER_ID = "user-1"
+TOKEN = "lop_it_live_00112233445566778899aabbccddeeff_secret_with-odd_chars"
 GROUP_ID = "b71a4712-84c0-4b4d-acfa-79282d0b0bce"
 SINGLE_ID = "0d9c1c52-2f0c-43a5-a3a0-4c33b1f5a0aa"
 
@@ -80,6 +81,7 @@ class FakeServer:
 
     def __init__(self) -> None:
         self.account = deepcopy(ACCOUNT)
+        self.features = ["household_votes", "voter_links"]
         self.picks: list[dict[str, Any]] = [
             deepcopy(GROUP_PICK),
             deepcopy(SINGLE_PICK),
@@ -122,6 +124,7 @@ class FakeServer:
                     "pickerModes": ["SINGLE", "GROUP"],
                     "minOptions": 2,
                     "maxOptions": 3,
+                    "features": self.features,
                 },
                 "picks": self.picks,
             }
@@ -180,7 +183,7 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
         domain=DOMAIN,
         unique_id=USER_ID,
         title="List or Pick (Alex)",
-        data={"token": "secret-token", "server": "production"},
+        data={"token": TOKEN, "server": "production"},
         subentries_data=[
             voter("Alex", holder=True),
             voter("Sam", notify="notify.mobile_app_sam"),

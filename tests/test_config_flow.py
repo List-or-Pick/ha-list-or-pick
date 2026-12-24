@@ -10,7 +10,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from .conftest import API, USER_ID
+from .conftest import API, TOKEN as OLD_TOKEN, USER_ID
 
 START = {
     "device_code": "device",
@@ -164,14 +164,14 @@ async def test_connect_again(
     result = await settle(hass, result["flow_id"])
     await hass.async_block_till_done(wait_background_tasks=True)
     assert result["reason"] == (f"{source}_successful" if same else "wrong_account")
-    assert loaded.data["token"] == ("new-token" if same else "secret-token")
+    assert loaded.data["token"] == ("new-token" if same else OLD_TOKEN)
     assert len(loaded.subentries) == 2
     revoked = [
         headers["Authorization"]
         for headers, (method, _, _) in zip(server.headers, server.requests, strict=True)
         if method == "DELETE"
     ]
-    assert revoked == [f"Bearer {'secret-token' if same else 'new-token'}"]
+    assert revoked == [f"Bearer {OLD_TOKEN if same else 'new-token'}"]
 
 
 async def test_options(hass: HomeAssistant, server: Any, loaded: Any) -> None:

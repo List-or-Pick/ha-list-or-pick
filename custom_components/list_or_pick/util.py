@@ -60,7 +60,7 @@ def shown_name(name: str | None, privacy: str) -> str | None:
 
 def qr_image(url: str) -> str:
     """Return a QR code that a web page can show."""
-    return segno.make_qr(url, error="m").svg_data_uri(scale=4, border=2, light="#fff")
+    return segno.make_qr(url, error="l").svg_data_uri(scale=4, border=2, light="#fff")
 
 
 def share_url(url: str, medium: str) -> str:

@@ -66,6 +66,7 @@ class Capabilities:
     picker_modes: tuple[str, ...]
     min_options: int
     max_options: int
+    features: tuple[str, ...]
 
     @classmethod
     def from_json(cls, data: Json) -> Self:
@@ -74,6 +75,7 @@ class Capabilities:
             picker_modes=tuple(data.get("pickerModes", ())),
             min_options=data.get("minOptions", 2),
             max_options=data.get("maxOptions", 3),
+            features=tuple(data.get("features", ())),
         )
 
 

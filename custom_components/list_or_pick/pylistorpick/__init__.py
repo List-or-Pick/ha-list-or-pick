@@ -3,7 +3,13 @@
 Nothing in this package imports Home Assistant, so it can move to PyPI as it is.
 """
 
-from .client import DeviceLink, ListOrPickClient, poll_for_token, start_device_link
+from .client import (
+    OWNER,
+    DeviceLink,
+    ListOrPickClient,
+    poll_for_token,
+    start_device_link,
+)
 from .exceptions import (
     ListOrPickAuthError,
     ListOrPickConnectionError,
@@ -28,6 +34,7 @@ from .models import (
 )
 
 __all__ = [
+    "OWNER",
     "Account",
     "Capabilities",
     "CreatedPick",
