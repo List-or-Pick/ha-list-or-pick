@@ -3,6 +3,10 @@ name: Checks
 on:
   push:
   pull_request:
+  # Finds changes in Home Assistant and the catalog rules that break something
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read

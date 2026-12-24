@@ -8,23 +8,34 @@ QR code, and automations can react to the winner.
 List or Pick is a cloud service. Free accounts can create 3 lists a month, including the
 ones from Home Assistant, and Premium removes that limit. Voting is always free.
 
-> This integration is still being built and is not released yet.
+![The Tonight card while people vote, and after a winner is picked](docs/images/tonight-card.png)
 
 ## Requirements
 
 - Home Assistant 2026.11 or newer
-- [HACS](https://hacs.xyz)
 - A List or Pick account. You can create one while you connect.
 
 ## Install
 
-1. In HACS, add `https://github.com/List-or-Pick/ha-list-or-pick` as a custom repository of type
-   **Integration**.
-2. Install **List or Pick** and restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration** and choose **List or Pick**.
-4. Home Assistant shows a code and a QR code. Scan it with your phone and approve the connection.
+<!-- ha-marketplace:exclude-start -->
+Open List or Pick in the Marketplace of your Home Assistant and install it:
+
+[![Open List or Pick in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=List-or-Pick&repository=ha-list-or-pick&category=integration)
+
+If the button doesn't work, go to **Settings > Marketplace**, choose **Add from link** and enter
+`https://github.com/List-or-Pick/ha-list-or-pick`. Adding a repository this way needs a GitHub
+account.
+<!-- ha-marketplace:exclude-end -->
+
+Then connect your account:
+
+[![Set up List or Pick in your Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=list_or_pick)
+
+1. Use the button, or go to **Settings > Devices & services > Add integration** and choose
+   **List or Pick**.
+2. Home Assistant shows a code and a QR code. Scan it with your phone and approve the connection.
    Home Assistant never sees your password.
-5. Choose who votes at home, and which of them owns the connected account.
+3. Choose who votes at home, and which of them owns the connected account.
 
 People at home don't need a List or Pick account to vote. Their names are shown to the pick's
 creator and other voters. You can add or change voters later on the integration's page.
@@ -114,15 +125,14 @@ To keep someone off a shared dashboard, turn off **Can vote on a shared dashboar
 
 ## Ready-made automations
 
-The [`blueprints`](blueprints/automation/list_or_pick) folder has three automations. Copy them to
-`config/blueprints/automation/list_or_pick`, then go to **Settings > Automations & scenes >
-Blueprints**.
+Blueprints are not installed with the integration. Import the ones you want, then create an
+automation from them under **Settings > Automations & scenes > Blueprints**.
 
-| Blueprint | What it does |
-|---|---|
-| Vote by phone | Sends everyone a notification with a button for each option, and asks again before the pick closes |
-| Winner moment | Pulses the lights gold and announces the winner on a speaker |
-| Weekly pick night | Starts a pick every week, with ideas from a to-do list, when enough people are home |
+| Blueprint | What it does | |
+|---|---|---|
+| Vote by phone | Sends everyone a notification with a button for each option, and asks again before the pick closes | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FList-or-Pick%2Fha-list-or-pick%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flist_or_pick%2Fhousehold_vote_by_phone.yaml) |
+| Winner moment | Pulses the lights gold and announces the winner on a speaker | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FList-or-Pick%2Fha-list-or-pick%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flist_or_pick%2Fwinner_moment.yaml) |
+| Weekly pick night | Starts a pick every week, with ideas from a to-do list, when enough people are home | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FList-or-Pick%2Fha-list-or-pick%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flist_or_pick%2Fweekly_pick_night.yaml) |
 
 For **Vote by phone**, set a notification action for each voter on the integration's page first.
 
@@ -150,5 +160,6 @@ often at other times. After you vote or use an action, it updates right away.
 
 ## Remove
 
-Open the integration's page, choose **Delete** in its menu, and then remove it from HACS. This also
+Open the integration's page, choose **Delete** in its menu, and then remove it from the
+Marketplace. This also
 disconnects Home Assistant from your account.
