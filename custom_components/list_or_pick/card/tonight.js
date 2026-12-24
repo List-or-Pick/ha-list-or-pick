@@ -18,6 +18,18 @@ const CLOSES_IN = [
   ["24:00:00", "1 day"],
 ];
 
+/** Colors for options without a picture. The colors, their order and the hash match the List or Pick apps. */
+const PALETTE = [
+  ["#ff7e5f", "#feb47b"],
+  ["#2c3e50", "#4ca1af"],
+  ["#c31432", "#f45c43"],
+  ["#f7971e", "#ffd200"],
+  ["#614385", "#516395"],
+  ["#b24592", "#f15f79"],
+  ["#1a2980", "#26d0ce"],
+  ["#42275a", "#734b6d"],
+];
+
 const STYLE = `
 :host { display: block; height: 100%; }
 * { box-sizing: border-box; }
@@ -61,6 +73,46 @@ button:disabled { cursor: default; }
 .option img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
 .option.on { border-color: var(--lop-accent); }
 .option small { font: 500 14px var(--lop-body); color: var(--lop-muted); white-space: nowrap; }
+/* Side by side in the item's own colors, like the apps. The Home Assistant theme keeps plain rows. */
+ha-card:not(.ha) .options {
+  display: flex; gap: 2px; height: 220px; overflow: hidden; border-radius: var(--lop-radius);
+}
+ha-card:not(.ha) .option {
+  flex: 1 1 0; flex-direction: column; justify-content: center; min-width: 0; padding: 12px 8px;
+  border: none; border-radius: 0; color: #fff; text-align: center; text-shadow: 0 2px 4px rgb(0 0 0 / 35%);
+}
+ha-card:not(.ha) .option::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(rgb(0 0 0 / 28%), transparent 50%, rgb(0 0 0 / 15%));
+}
+ha-card:not(.ha) .option:has(img)::before { background: linear-gradient(transparent 40%, rgb(0 0 0 / 75%)); }
+ha-card:not(.ha) .option img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+ha-card:not(.ha) .option span {
+  position: relative; z-index: 1; flex: none; max-width: 100%; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+}
+ha-card:not(.ha) .option:has(img) span { margin-top: auto; margin-bottom: 26px; -webkit-line-clamp: 3; }
+ha-card:not(.ha) .option small {
+  position: absolute; left: 8px; bottom: 10px; z-index: 1; padding: 2px 8px; border-radius: 999px;
+  background: rgb(0 0 0 / 40%); color: #fff; font-size: 12px; text-shadow: none;
+}
+ha-card:not(.ha) .option:focus-visible { outline-offset: -5px; }
+ha-card:not(.ha) .option.on::after {
+  content: "✓"; position: absolute; top: 10px; right: 10px; z-index: 1; width: 26px; height: 26px;
+  border-radius: 50%; background: #fff; color: #1a1a2e; font: 700 15px/26px sans-serif; text-shadow: none;
+}
+ha-card:not(.ha) .option.on::before { box-shadow: inset 0 0 0 4px #fff; }
+ha-card:not(.ha) .option.won { flex-grow: 1.8; font-size: 24px; }
+ha-card:not(.ha) .option.won::before {
+  box-shadow: inset 0 0 0 3px var(--lop-gold), inset 0 0 26px rgb(255 209 102 / 60%);
+}
+.option.lost { filter: saturate(0.55) brightness(0.8); }
+ha-card:not(.ha) .option.won small { left: 50%; transform: translateX(-50%); }
+.ribbon {
+  position: absolute; top: 14px; left: 50%; z-index: 1; transform: translateX(-50%); padding: 4px 12px;
+  border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ffd166, #f59e0b); color: #1a1a2e;
+  font: 700 11px/1.3 var(--lop-body); letter-spacing: 0.08em; text-shadow: none; text-transform: uppercase; white-space: nowrap;
+}
 .people { display: flex; flex-wrap: wrap; gap: 6px; }
 .person {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px;
@@ -119,6 +171,28 @@ const el = (tag, props = {}, ...children) => {
   }
   node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
   return node;
+};
+
+/** Palette slot for a name: 64-bit FNV-1a over its UTF-8 bytes. */
+const paletteIndex = (name) => {
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of new TextEncoder().encode(name)) {
+    hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+  }
+  return Number(hash % BigInt(PALETTE.length));
+};
+
+/** Background per option ID. An option whose color is taken gets the next free one. */
+const gradients = (options) => {
+  const used = new Set();
+  return Object.fromEntries(
+    options.map((option) => {
+      let index = paletteIndex(option.name);
+      while (used.has(index) && used.size < PALETTE.length) index = (index + 1) % PALETTE.length;
+      used.add(index);
+      return [option.id, `linear-gradient(135deg, ${PALETTE[index].join(", ")})`];
+    }),
+  );
 };
 
 const loadFonts = () => {
@@ -371,8 +445,24 @@ class ListOrPickTonight extends HTMLElement {
     return option.votes === null ? null : el("small", {}, `${option.votes} vote${option.votes === 1 ? "" : "s"}`);
   }
 
+  get #branded() {
+    return this.#config.theme !== "ha";
+  }
+
+  /** Give an option its own color, unless the card follows the Home Assistant theme. */
+  #paint(node, option) {
+    if (this.#branded) node.style.background = gradients(this.#pick.options)[option.id];
+    return node;
+  }
+
+  #picture(option) {
+    return (
+      option.image_url && el("img", { src: option.image_url, alt: "", onerror: (event) => event.target.remove() })
+    );
+  }
+
   #optionButton(option, enabled) {
-    return el(
+    const button = el(
       "button",
       {
         className: `option${this.#option === option.id ? " on" : ""}`,
@@ -384,9 +474,36 @@ class ListOrPickTonight extends HTMLElement {
           this.#render();
         },
       },
-      option.image_url && el("img", { src: option.image_url, alt: "", onerror: (event) => event.target.remove() }),
+      this.#picture(option),
       el("span", {}, option.name),
       this.#votes(option),
+    );
+    return this.#paint(button, option);
+  }
+
+  /** The options side by side, with the winner framed in the middle. */
+  #podium() {
+    const { options, winner } = this.#pick;
+    const won = options.find((option) => option.name === winner);
+    if (!won) return null;
+    const others = options.filter((option) => option !== won);
+    const order = others.length > 1 ? [others[0], won, ...others.slice(1)] : [won, ...others];
+    return el(
+      "div",
+      { className: "options" },
+      order.map((option) =>
+        this.#paint(
+          el(
+            "div",
+            { className: `option ${option === won ? "won" : "lost"}` },
+            this.#picture(option),
+            option === won && el("b", { className: "ribbon" }, "Winner"),
+            el("span", {}, option.name),
+            this.#votes(option),
+          ),
+          option,
+        ),
+      ),
     );
   }
 
@@ -536,6 +653,21 @@ class ListOrPickTonight extends HTMLElement {
 
   #decided() {
     const pick = this.#pick;
+    const podium = this.#branded && this.#podium();
+    if (podium) {
+      return [
+        el(
+          "div",
+          { className: "head" },
+          el("div", {}, el("h2", {}, pick.title), el("p", { className: "muted" }, howPicked(pick))),
+          this.#switcher(),
+        ),
+        podium,
+        this.#newPick(),
+        this.#problem(),
+        this.#qr(this.#account?.start_qr_image, "Start your own pick"),
+      ];
+    }
     return [
       el("div", { className: "head" }, el("p", { className: "muted" }, pick.title), this.#switcher()),
       pick.winner
