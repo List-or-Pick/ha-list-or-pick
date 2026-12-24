@@ -326,7 +326,13 @@ class ListOrPickTonight extends HTMLElement {
   #switcher() {
     const closes = (pick) => (pick.closes_at ? Date.parse(pick.closes_at) : Infinity);
     const picks = this.#data.picks
-      .filter((pick) => pick.status !== "completed" || pick === this.#pick)
+      .filter(
+        (pick) =>
+          pick === this.#pick ||
+          pick.status === "tie_pending" ||
+          // Without a deadline, a pick that only someone else can decide may stay open for months
+          (pick.status === "active" && (pick.closes_at || pick.can_vote || pick.mode === "group")),
+      )
       .sort((a, b) => (closes(a) === closes(b) ? 0 : closes(a) - closes(b)));
     if (picks.length < 2) return null;
     const index = picks.indexOf(this.#pick);
@@ -466,6 +472,7 @@ class ListOrPickTonight extends HTMLElement {
       voter?.qr_image
         ? this.#qr(voter.qr_image, `Or scan to vote as ${voter.name} on your phone.`)
         : !pick.household.length && this.#qr(pick.qr_image, "Scan to vote on your phone."),
+      !option && this.#newPick("quiet"),
     ];
   }
 
@@ -559,12 +566,13 @@ class ListOrPickTonight extends HTMLElement {
     ];
   }
 
-  #newPick() {
+  #newPick(className = "main") {
     if (!this.#hass.user?.is_admin || this.#account?.lists_left === 0) return null;
     const button = el(
       "button",
       {
-        className: "main",
+        className,
+        "data-key": "new",
         onclick: () => {
           this.#creating = true;
           this.#error = "";
@@ -588,6 +596,7 @@ class ListOrPickTonight extends HTMLElement {
           onsubmit: (event) => {
             event.preventDefault();
             const values = Object.fromEntries(new FormData(event.target));
+            this.#chosen = undefined;
             this.#act("create_pick", {
               title: values.title,
               options: [values.a, values.b, values.c].filter((name) => name.trim()),

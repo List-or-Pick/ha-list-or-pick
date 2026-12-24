@@ -39,7 +39,7 @@ from .pylistorpick import (
     Pick,
     Snapshot,
 )
-from .pylistorpick.models import GROUP
+from .pylistorpick.models import GROUP, TIE_PENDING
 from .util import share_url
 from .voters import HouseholdVoter, household
 
@@ -110,14 +110,26 @@ class ListOrPickCoordinator(DataUpdateCoordinator[Snapshot]):
     def featured_pick(self) -> Pick | None:
         """Return the pick to show first.
 
-        The open pick that closes soonest, otherwise the one decided last.
+        The open pick that closes soonest, otherwise the one decided last. A pick without
+        a deadline that only someone else can decide may stay open for months, so it
+        doesn't count.
         """
         distant = datetime.max.replace(tzinfo=dt_util.UTC)
         past = datetime.min.replace(tzinfo=dt_util.UTC)
-        if open_picks := [pick for pick in self.picks.values() if pick.is_open]:
+        if open_picks := [
+            pick
+            for pick in self.picks.values()
+            if pick.is_open
+            and (
+                pick.due_date
+                or pick.can_vote
+                or pick.picker_mode == GROUP
+                or pick.status == TIE_PENDING
+            )
+        ]:
             return min(open_picks, key=lambda pick: pick.due_date or distant)
         return max(
-            self.picks.values(),
+            (pick for pick in self.picks.values() if not pick.is_open),
             key=lambda pick: pick.completed_at or past,
             default=None,
         )

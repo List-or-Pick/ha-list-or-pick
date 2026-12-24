@@ -57,6 +57,22 @@ async def test_states(hass: HomeAssistant, loaded: Any) -> None:
     assert movie.attributes["household_waiting"] == ["person.alex"]
 
 
+async def test_tonight_skips_what_nobody_here_can_decide(
+    hass: HomeAssistant, server: Any, loaded: Any, refresh: Any
+) -> None:
+    """A list someone else has to pick from may stay open for months."""
+    del server.picks[0]
+    server.picks[0].update(myRole="creator", canVote=False)
+    await refresh()
+    assert value(hass, "sensor.list_or_pick_alex_tonight") == "unknown"
+    assert value(hass, "sensor.list_or_pick_alex_open_picks") == "1"
+
+    # With a deadline it is worth showing
+    server.picks[0]["dueDate"] = "2030-01-05T18:00:00Z"
+    await refresh()
+    assert value(hass, "sensor.list_or_pick_alex_tonight") == "Movie"
+
+
 async def test_devices(hass: HomeAssistant, server: Any, loaded: Any) -> None:
     registry = dr.async_get(hass)
     account = registry.async_get_device_by_identifier(
