@@ -137,6 +137,8 @@ automation from them under **Settings > Automations & scenes > Blueprints**.
 | Winner moment | Pulses the lights gold and announces the winner on a speaker | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FList-or-Pick%2Fha-list-or-pick%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flist_or_pick%2Fwinner_moment.yaml) |
 | Weekly pick night | Starts a pick every week, with ideas from a to-do list, when enough people are home | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FList-or-Pick%2Fha-list-or-pick%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Flist_or_pick%2Fweekly_pick_night.yaml) |
 
+**Vote by phone** is the one I use at home. When a new pick starts, my iPhone gets a notification with a button for each option, so I can vote without opening the app or walking over to the dashboard. The List or Pick app sends notifications too, but the ones from Home Assistant stand out more to us. If you only set up one of these, I'd start there.
+
 For **Vote by phone**, set a notification action for each voter on the integration's page first.
 
 To build your own, use the **Activity** entity. This one shows a notification in Home Assistant when
