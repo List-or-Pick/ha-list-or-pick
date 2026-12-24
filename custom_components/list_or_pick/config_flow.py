@@ -314,6 +314,14 @@ class ListOrPickConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             return self._async_create(voters)
         people = self.hass.states.async_entity_ids(PERSON_DOMAIN)
+        # Suggest the person who shares a first name with the account
+        first_name = (self._account.display_name or "").partition(" ")[0].casefold()
+        matches = [
+            person
+            for person in people
+            if _person_name(self.hass, person).partition(" ")[0].casefold()
+            == first_name
+        ]
         return self.async_show_form(
             step_id="household",
             data_schema=self.add_suggested_values_to_schema(
@@ -327,7 +335,10 @@ class ListOrPickConfigFlow(ConfigFlow, domain=DOMAIN):
                         ),
                     }
                 ),
-                {CONF_PEOPLE: people, CONF_ME: people[0] if len(people) == 1 else None},
+                {
+                    CONF_PEOPLE: people,
+                    CONF_ME: matches[0] if len(matches) == 1 else None,
+                },
             ),
             description_placeholders={"account": self._account.display_name or "-"},
         )

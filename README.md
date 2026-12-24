@@ -58,7 +58,7 @@ Every pick gets its own device, which disappears some time after the pick is dec
 | Status | Voting, tie or decided |
 | Winner | The winning option, and how it was picked |
 | Votes | The number of votes, and who at home still has to vote |
-| Closes | When voting closes |
+| Closes | When voting closes, while the pick is open |
 | Tie | On while someone has to break a tie |
 | My vote | Votes with the connected account. Votes are final, so it becomes unavailable afterwards |
 | Send reminder | Reminds the person who was asked to pick |

@@ -146,6 +146,7 @@ async def test_events(
     ]
     winner = hass.states.get("sensor.list_or_pick_alex_dinner_tonight_winner")
     assert winner.attributes["picked_by"] == "lister"
+    assert value(hass, "sensor.list_or_pick_alex_dinner_tonight_closes") == "unknown"
 
     server.picks.append({**server.picks[1], "id": "new", "title": "New"})
     server.picks[1] |= {"status": "COMPLETED", "winnerPickedBy": "AUTO"}

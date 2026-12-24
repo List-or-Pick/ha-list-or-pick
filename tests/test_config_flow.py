@@ -71,6 +71,11 @@ async def test_connect_with_household(hass: HomeAssistant, server: Any) -> None:
     hass.states.async_set("person.sam", "home", {"friendly_name": "Sam"})
     result = await start(hass, server, TOKEN)
     assert result["step_id"] == "household"
+    suggested = {
+        str(key): (key.description or {}).get("suggested_value")
+        for key in result["data_schema"].schema
+    }
+    assert suggested == {"people": ["person.alex", "person.sam"], "me": "person.alex"}
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"people": ["person.sam"], "me": "person.alex"}
     )

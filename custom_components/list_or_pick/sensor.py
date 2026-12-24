@@ -127,7 +127,7 @@ PICK_SENSORS = (
         key="closes_at",
         translation_key="closes_at",
         device_class=SensorDeviceClass.TIMESTAMP,
-        value=lambda pick: pick.due_date,
+        value=lambda pick: pick.due_date if pick.is_open else None,
     ),
 )
 
