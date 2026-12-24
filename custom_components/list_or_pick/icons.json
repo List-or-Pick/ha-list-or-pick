@@ -1,0 +1,86 @@
+{
+  "entity": {
+    "button": {
+      "remind": {
+        "default": "mdi:bell-ring"
+      }
+    },
+    "event": {
+      "activity": {
+        "default": "mdi:vote",
+        "state_attributes": {
+          "event_type": {
+            "default": "mdi:vote",
+            "state": {
+              "winner": "mdi:trophy",
+              "tie": "mdi:scale-balance",
+              "closing_soon": "mdi:timer-sand"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "vote_qr": {
+        "default": "mdi:qrcode"
+      }
+    },
+    "select": {
+      "my_vote": {
+        "default": "mdi:vote"
+      }
+    },
+    "sensor": {
+      "tonight": {
+        "default": "mdi:silverware-fork-knife"
+      },
+      "lists_left": {
+        "default": "mdi:ticket-confirmation"
+      },
+      "open_picks": {
+        "default": "mdi:ballot"
+      },
+      "unread_notifications": {
+        "default": "mdi:bell"
+      },
+      "status": {
+        "default": "mdi:list-status"
+      },
+      "winner": {
+        "default": "mdi:trophy"
+      },
+      "votes": {
+        "default": "mdi:vote"
+      }
+    }
+  },
+  "services": {
+    "create_pick": {
+      "service": "mdi:plus-box"
+    },
+    "vote": {
+      "service": "mdi:vote"
+    },
+    "get_picks": {
+      "service": "mdi:format-list-bulleted"
+    },
+    "get_vote_requests": {
+      "service": "mdi:message-question"
+    },
+    "close": {
+      "service": "mdi:trophy"
+    },
+    "extend": {
+      "service": "mdi:clock-plus"
+    },
+    "remind": {
+      "service": "mdi:bell-ring"
+    },
+    "delete_pick": {
+      "service": "mdi:delete"
+    },
+    "track_shared_pick": {
+      "service": "mdi:link-plus"
+    }
+  }
+}

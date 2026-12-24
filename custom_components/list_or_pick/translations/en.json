@@ -1,0 +1,501 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect List or Pick",
+        "description": "List or Pick is a free cloud service, and this integration is open source.\n\nLists you create from Home Assistant count toward your monthly lists. Voting is unlimited.\n\nWhen the service can't be reached, entities become unavailable. Their history stays.\n\nSelect **Submit** to get a code. You approve it on your phone or computer, where you can also create an account.",
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "data": {
+              "server": "Server"
+            },
+            "data_description": {
+              "server": "Keep this on List or Pick unless you test new versions."
+            }
+          }
+        }
+      },
+      "reauth_confirm": {
+        "title": "Connect again",
+        "description": "This account was disconnected. Select **Submit** to get a code to approve with the same List or Pick account."
+      },
+      "reconfigure": {
+        "title": "Replace the connection",
+        "description": "This replaces the connection and keeps your settings. Select **Submit** to get a code to approve with the same List or Pick account."
+      },
+      "link_expired": {
+        "title": "The code expired",
+        "description": "Nobody approved the code in time. Select **Submit** to get a new one."
+      },
+      "household": {
+        "title": "Who votes at home?",
+        "description": "The people you choose can vote from this Home Assistant, even without a List or Pick account. Names are shown to the pick's creator and other voters.\n\nYou can change this later.",
+        "data": {
+          "people": "People who vote",
+          "me": "Owner of the connected account"
+        },
+        "data_description": {
+          "people": "Everyone who should be able to vote at home.",
+          "me": "The person who uses the connected account ({account}). Their votes count as votes from that account."
+        }
+      }
+    },
+    "progress": {
+      "approve": "Scan this code with your phone, or open [{url}]({url_complete}) and check that it shows this code:\n\n## {code}\n\n{qr}\n\nThe code works for {minutes} minutes. This page continues when you approve it."
+    },
+    "error": {
+      "cannot_connect": "List or Pick can't be reached. Try again in a moment."
+    },
+    "abort": {
+      "access_denied": "The connection was refused on the approval page.",
+      "already_configured": "This account is already connected.",
+      "already_in_progress": "This account is already being connected.",
+      "cannot_connect": "List or Pick can't be reached. Try again in a moment.",
+      "reauth_successful": "The account is connected again.",
+      "reconfigure_successful": "The connection was replaced.",
+      "wrong_account": "That is a different account. Approve the code with the account that is already connected here."
+    }
+  },
+  "config_subentries": {
+    "voter": {
+      "entry_type": "Voter",
+      "initiate_flow": {
+        "user": "Add voter",
+        "reconfigure": "Change voter"
+      },
+      "step": {
+        "user": {
+          "title": "Add a voter",
+          "data": {
+            "person": "Person",
+            "display_name": "Name to show",
+            "is_account_holder": "Owns the connected account",
+            "notify_action": "Notification action"
+          },
+          "data_description": {
+            "person": "Who votes.",
+            "display_name": "Names are shown to the pick's creator and other voters. Leave empty to use the person's name.",
+            "is_account_holder": "Turn this on for the one person whose List or Pick account is connected. Their votes count as votes from that account.",
+            "notify_action": "The action that sends a notification to this person's phone. Automations use it to ask for a vote."
+          }
+        },
+        "reconfigure": {
+          "title": "Change a voter",
+          "data": {
+            "display_name": "Name to show",
+            "is_account_holder": "Owns the connected account",
+            "notify_action": "Notification action"
+          },
+          "data_description": {
+            "display_name": "Names are shown to the pick's creator and other voters. Leave empty to use the person's name.",
+            "is_account_holder": "Turn this on for the one person whose List or Pick account is connected. Their votes count as votes from that account.",
+            "notify_action": "The action that sends a notification to this person's phone. Automations use it to ask for a vote."
+          }
+        }
+      },
+      "error": {
+        "already_added": "This person can already vote.",
+        "name_too_long": "Use 50 characters or fewer.",
+        "account_holder_exists": "Someone else already owns the connected account."
+      },
+      "abort": {
+        "reconfigure_successful": "The voter was changed."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "show": "Picks to show",
+          "keep_hours": "Keep finished picks",
+          "voter_names": "Names of voters",
+          "closing_soon_minutes": "Closing soon",
+          "min_poll_seconds": "Shortest time between updates"
+        },
+        "data_description": {
+          "show": "Which picks get a device.",
+          "keep_hours": "How long a decided pick stays.",
+          "voter_names": "How names appear in the votes sensor. They can end up in your history and in what assistants can read.",
+          "closing_soon_minutes": "When to announce that a pick is about to close.",
+          "min_poll_seconds": "With 0, updates come faster while a vote is running and slower at other times."
+        }
+      }
+    }
+  },
+  "selector": {
+    "server": {
+      "options": {
+        "production": "List or Pick",
+        "test": "Test site"
+      }
+    },
+    "show": {
+      "options": {
+        "both": "Created by me and shared with me",
+        "created": "Created by me",
+        "shared": "Shared with me"
+      }
+    },
+    "keep_hours": {
+      "options": {
+        "12": "12 hours",
+        "24": "24 hours",
+        "48": "48 hours"
+      }
+    },
+    "voter_names": {
+      "options": {
+        "initial": "First letter",
+        "full": "Full name",
+        "hidden": "Hidden"
+      }
+    },
+    "closing_soon_minutes": {
+      "options": {
+        "15": "15 minutes before",
+        "30": "30 minutes before",
+        "60": "1 hour before"
+      }
+    },
+    "mode": {
+      "options": {
+        "group": "Group",
+        "single": "Single"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "tie": {
+        "name": "Tie"
+      }
+    },
+    "button": {
+      "remind": {
+        "name": "Send reminder"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activity",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pick_started": "Pick started",
+              "vote_cast": "Vote cast",
+              "everyone_voted": "Everyone at home voted",
+              "closing_soon": "Closing soon",
+              "tie": "Tie",
+              "winner": "Winner",
+              "closed_no_winner": "Closed without a winner"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "vote_qr": {
+        "name": "Voting QR code"
+      }
+    },
+    "select": {
+      "my_vote": {
+        "name": "My vote"
+      }
+    },
+    "sensor": {
+      "tonight": {
+        "name": "Tonight",
+        "state_attributes": {
+          "phase": {
+            "name": "Phase",
+            "state": {
+              "voting": "Voting",
+              "tie": "Tie",
+              "decided": "Decided",
+              "none": "Nothing planned"
+            }
+          }
+        }
+      },
+      "lists_left": {
+        "name": "Lists left",
+        "unit_of_measurement": "lists"
+      },
+      "open_picks": {
+        "name": "Open picks",
+        "unit_of_measurement": "picks"
+      },
+      "unread_notifications": {
+        "name": "Unread notifications",
+        "unit_of_measurement": "notifications"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "active": "Voting",
+          "tie_pending": "Tie",
+          "completed": "Decided"
+        }
+      },
+      "winner": {
+        "name": "Winner"
+      },
+      "closes_at": {
+        "name": "Closes"
+      },
+      "votes": {
+        "name": "Votes",
+        "unit_of_measurement": "votes"
+      }
+    }
+  },
+  "services": {
+    "create_pick": {
+      "name": "Create pick",
+      "description": "Starts a pick with two or three options. It counts toward your monthly lists.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "title": {
+          "name": "Title",
+          "description": "What you are deciding."
+        },
+        "options": {
+          "name": "Options",
+          "description": "Two or three things to choose from."
+        },
+        "mode": {
+          "name": "Who decides",
+          "description": "Group counts everyone's votes until voting closes. With single, the first vote decides."
+        },
+        "closes_in": {
+          "name": "Closes in",
+          "description": "How long voting stays open. Use either this or Closes at."
+        },
+        "closes_at": {
+          "name": "Closes at",
+          "description": "When voting closes. Use either this or Closes in."
+        },
+        "description": {
+          "name": "Description",
+          "description": "A note for the people who vote."
+        },
+        "show_votes": {
+          "name": "Show votes",
+          "description": "Show the votes before voting closes."
+        }
+      }
+    },
+    "vote": {
+      "name": "Vote",
+      "description": "Votes on a pick. Votes are final.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "pick": {
+          "name": "Pick",
+          "description": "The pick's device. In YAML you can also use its list ID, its link, or the word tonight for the pick to show first."
+        },
+        "option": {
+          "name": "Option",
+          "description": "The option's name or number."
+        },
+        "voter": {
+          "name": "Voter",
+          "description": "The person who votes. They have to be set up as a voter. Leave empty to vote with the connected account."
+        },
+        "vote_action": {
+          "name": "Vote action",
+          "description": "The action of a notification button that was made by Get vote requests. It replaces all other fields."
+        }
+      }
+    },
+    "get_picks": {
+      "name": "Get picks",
+      "description": "Returns the current picks with their options and votes.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        }
+      }
+    },
+    "get_vote_requests": {
+      "name": "Get vote requests",
+      "description": "Returns a notification with voting buttons for every person at home who still has to vote. It does not send them.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "pick": {
+          "name": "Pick",
+          "description": "The pick's device. In YAML you can also use its list ID, its link, or the word tonight for the pick to show first."
+        }
+      }
+    },
+    "close": {
+      "name": "Close pick",
+      "description": "Decides a pick now, or breaks its tie. Only administrators and automations can do this.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "pick": {
+          "name": "Pick",
+          "description": "The pick's device. In YAML you can also use its list ID, its link, or the word tonight for the pick to show first."
+        },
+        "option": {
+          "name": "Winner",
+          "description": "The name or number of the winning option."
+        }
+      }
+    },
+    "extend": {
+      "name": "Change closing time",
+      "description": "Changes when voting closes.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "pick": {
+          "name": "Pick",
+          "description": "The pick's device. In YAML you can also use its list ID, its link, or the word tonight for the pick to show first."
+        },
+        "closes_in": {
+          "name": "Closes in",
+          "description": "How long voting stays open, counted from now. Use either this or Closes at."
+        },
+        "closes_at": {
+          "name": "Closes at",
+          "description": "When voting closes. Use either this or Closes in."
+        }
+      }
+    },
+    "remind": {
+      "name": "Send reminder",
+      "description": "Reminds the person who was asked to pick. This works once a day per pick.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "pick": {
+          "name": "Pick",
+          "description": "The pick's device. In YAML you can also use its list ID, its link, or the word tonight for the pick to show first."
+        }
+      }
+    },
+    "delete_pick": {
+      "name": "Delete pick",
+      "description": "Deletes a pick for everyone. Only administrators and automations can do this.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "pick": {
+          "name": "Pick",
+          "description": "The pick's device. In YAML you can also use its list ID, its link, or the word tonight for the pick to show first."
+        }
+      }
+    },
+    "track_shared_pick": {
+      "name": "Add shared pick",
+      "description": "Adds a pick that someone shared with you to the connected account.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "link": {
+          "name": "Link",
+          "description": "The link or code you received."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "The List or Pick account was disconnected. Connect it again."
+    },
+    "cannot_connect": {
+      "message": "List or Pick can't be reached: {error}"
+    },
+    "rate_limited": {
+      "message": "List or Pick asked to wait a while before the next update."
+    },
+    "refused": {
+      "message": "List or Pick refused this: {message}"
+    },
+    "quota_reached": {
+      "message": "That's this month's {limit} free lists on {account}'s account. New ones unlock {date}, or anyone in the house can start a pick from their own free List or Pick account and share it here."
+    },
+    "no_pick": {
+      "message": "There is no pick right now."
+    },
+    "pick_not_found": {
+      "message": "There is no pick {pick} on the connected account."
+    },
+    "option_not_found": {
+      "message": "{option} is not one of the options: {options}."
+    },
+    "closes_in_past": {
+      "message": "The closing time has to be in the future."
+    },
+    "closing_time_required": {
+      "message": "A group pick needs a closing time."
+    },
+    "wrong_number_of_options": {
+      "message": "A pick needs {min} to {max} options."
+    },
+    "duplicate_options": {
+      "message": "Every option needs its own name."
+    },
+    "unknown_mode": {
+      "message": "{mode} is not possible. Use one of these: {modes}."
+    },
+    "voter_not_found": {
+      "message": "{person} is not set up as a voter."
+    },
+    "already_voted": {
+      "message": "{name} already voted on {title}."
+    },
+    "household_cannot_vote": {
+      "message": "People at home without an account can't vote on {title}. That only works on open group picks."
+    },
+    "cannot_vote": {
+      "message": "The connected account can't vote on {title}."
+    },
+    "invalid_vote_action": {
+      "message": "This voting button no longer works."
+    },
+    "cannot_close": {
+      "message": "Only the creator can decide {title}, while it is open."
+    },
+    "cannot_extend": {
+      "message": "The closing time of {title} can't be changed."
+    },
+    "cannot_delete": {
+      "message": "{title} can't be deleted with this account."
+    },
+    "invalid_link": {
+      "message": "This is not a List or Pick link or code."
+    }
+  },
+  "issues": {
+    "unsupported_version": {
+      "title": "Update the List or Pick integration",
+      "description": "Version {version} is no longer supported. Install version {oldest} or newer from HACS, then restart Home Assistant."
+    }
+  }
+}

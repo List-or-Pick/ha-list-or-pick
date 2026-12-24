@@ -1,0 +1,105 @@
+create_pick:
+  fields:
+    config_entry_id: &config_entry_id
+      selector:
+        config_entry:
+          integration: list_or_pick
+    title:
+      required: true
+      example: Dinner tonight?
+      selector:
+        text:
+    options:
+      required: true
+      example: '["Tacos", "Ramen", "Pizza"]'
+      selector:
+        text:
+          multiple: true
+    mode:
+      default: group
+      selector:
+        select:
+          translation_key: mode
+          options:
+            - group
+            - single
+    closes_in: &closes_in
+      example: "02:00:00"
+      selector:
+        duration:
+    closes_at: &closes_at
+      example: "2026-12-31 18:00:00"
+      selector:
+        datetime:
+    description:
+      selector:
+        text:
+          multiline: true
+    show_votes:
+      default: false
+      selector:
+        boolean:
+
+vote:
+  fields:
+    pick:
+      selector: &pick_selector
+        device:
+          integration: list_or_pick
+    option:
+      example: Tacos
+      selector:
+        text:
+    voter:
+      example: person.alex
+      selector:
+        entity:
+          domain: person
+    vote_action:
+      example: "{{ trigger.event.data.action }}"
+      selector:
+        text:
+    config_entry_id: *config_entry_id
+
+get_picks:
+  fields:
+    config_entry_id: *config_entry_id
+
+get_vote_requests:
+  fields: &pick_fields
+    pick: &pick
+      required: true
+      selector: *pick_selector
+    config_entry_id: *config_entry_id
+
+close:
+  fields:
+    pick: *pick
+    option:
+      required: true
+      example: Tacos
+      selector:
+        text:
+    config_entry_id: *config_entry_id
+
+extend:
+  fields:
+    pick: *pick
+    closes_in: *closes_in
+    closes_at: *closes_at
+    config_entry_id: *config_entry_id
+
+remind:
+  fields: *pick_fields
+
+delete_pick:
+  fields: *pick_fields
+
+track_shared_pick:
+  fields:
+    link:
+      required: true
+      example: https://listorpick.com/pick/...
+      selector:
+        text:
+    config_entry_id: *config_entry_id

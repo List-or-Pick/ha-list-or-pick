@@ -1,0 +1,5 @@
+mypy
+pytest-cov
+pytest-homeassistant-custom-component==0.13.375
+ruff
+segno==1.6.6

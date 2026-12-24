@@ -1,0 +1,15 @@
+{
+  "domain": "list_or_pick",
+  "name": "List or Pick",
+  "after_dependencies": ["person"],
+  "categories": ["productivity_information"],
+  "codeowners": ["@mtreffert"],
+  "config_flow": true,
+  "documentation": "https://github.com/List-or-Pick/ha-list-or-pick",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/List-or-Pick/ha-list-or-pick/issues",
+  "loggers": ["custom_components.list_or_pick"],
+  "requirements": ["segno==1.6.6"],
+  "version": "0.1.0"
+}

@@ -1,0 +1,27 @@
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["A", "ASYNC", "B", "BLE", "C4", "D", "E", "F", "G", "I", "PERF", "PIE", "PL", "PT", "RET", "RUF", "S", "SIM", "T20", "TC", "TID", "TRY", "UP", "W"]
+ignore = [
+  "D105", "D202", "D203", "D213", "D102", "E501", "PLR0911", "PLR0912", "PLR0913", "PLR0915",
+  "PLR2004", "RUF012", "S101", "S311", "TC001", "TC002", "TC003", "TRY003", "TRY300", "TRY301", "COM812",
+]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["homeassistant"]
+combine-as-imports = true
+split-on-trailing-comma = false
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "S", "PLC0415"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["custom_components/list_or_pick"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
