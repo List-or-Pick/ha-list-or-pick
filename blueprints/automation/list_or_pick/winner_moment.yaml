@@ -1,0 +1,140 @@
+blueprint:
+  name: "List or Pick: winner moment"
+  description: >-
+    When a pick has a winner, your lights pulse gold three times and a speaker announces it.
+    Afterwards the lights go back to how they were.
+  domain: automation
+  author: List or Pick
+  source_url: https://github.com/List-or-Pick/ha-list-or-pick/blob/main/blueprints/automation/list_or_pick/winner_moment.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    activity:
+      name: Activity
+      description: The Activity entity of your List or Pick account.
+      selector:
+        entity:
+          filter:
+            integration: list_or_pick
+            domain: event
+    lights:
+      name: Lights
+      description: Lights that can show color look best.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: light
+    speakers:
+      name: Speakers
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: media_player
+    voice:
+      name: Voice
+      description: The text-to-speech service that speaks. Needed for speakers.
+      default: ""
+      selector:
+        entity:
+          filter:
+            domain: tts
+    message:
+      name: Announcement
+      description: "{winner} and {title} are replaced."
+      default: "The couch has spoken: {winner}"
+      selector:
+        text:
+    quiet_start:
+      name: Quiet from
+      description: Nothing happens between these times.
+      default: "22:00:00"
+      selector:
+        time:
+    quiet_end:
+      name: Quiet until
+      default: "07:00:00"
+      selector:
+        time:
+
+mode: queued
+max: 5
+
+triggers:
+  - trigger: state
+    entity_id: !input activity
+    not_to: unavailable
+
+variables:
+  lights: !input lights
+  speakers: !input speakers
+  voice: !input voice
+  message: !input message
+  scene_id: "list_or_pick_{{ this.entity_id | slugify }}"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.from_state.state not in ['unavailable', trigger.to_state.state]
+         and trigger.to_state.attributes.event_type == 'winner' }}
+  - condition: not
+    conditions:
+      - condition: time
+        after: !input quiet_start
+        before: !input quiet_end
+
+actions:
+  - parallel:
+      - if:
+          - condition: template
+            value_template: "{{ speakers | count > 0 and voice != '' }}"
+        then:
+          - action: tts.speak
+            continue_on_error: true
+            target:
+              entity_id: "{{ voice }}"
+            data:
+              media_player_entity_id: "{{ speakers }}"
+              message: >-
+                {{ message | replace('{winner}', trigger.to_state.attributes.winner)
+                           | replace('{title}', trigger.to_state.attributes.title) }}
+      - if:
+          - condition: template
+            value_template: "{{ lights | count > 0 }}"
+        then:
+          - action: scene.create
+            data:
+              scene_id: "{{ scene_id }}"
+              snapshot_entities: "{{ lights }}"
+          - repeat:
+              count: 3
+              sequence:
+                - action: light.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ lights }}"
+                  data:
+                    rgb_color: [255, 209, 102]
+                    brightness_pct: 100
+                    transition: 0.6
+                - delay:
+                    milliseconds: 900
+                - action: light.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ lights }}"
+                  data:
+                    rgb_color: [255, 209, 102]
+                    brightness_pct: 25
+                    transition: 0.6
+                - delay:
+                    milliseconds: 900
+          - action: scene.turn_on
+            target:
+              entity_id: "scene.{{ scene_id }}"
+            data:
+              transition: 1

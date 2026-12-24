@@ -176,12 +176,20 @@ async def test_vote_requests(server: Any, call: Any, refresh: Any) -> None:
 async def test_get_picks(loaded: Any, call: Any) -> None:
     result = await call("get_picks", response=True, config_entry_id=loaded.entry_id)
     dinner, movie = result["picks"]
+    assert result["accounts"][0]["lists_left"] == 2
+    assert "qr_image" not in dinner
     assert dinner["options"][0]["image_url"].endswith("/api/photo/a")
     assert dinner["options"][0]["votes"] is None
     assert [(v["name"], v["can_vote"]) for v in movie["household"]] == [
         ("Alex", True),
         ("Sam", False),
     ]
+
+
+async def test_get_picks_with_qr(call: Any) -> None:
+    result = await call("get_picks", response=True, include_qr=True)
+    assert result["picks"][0]["qr_image"].startswith("data:image/svg+xml")
+    assert result["accounts"][0]["start_qr_image"].startswith("data:image/svg+xml")
 
 
 async def test_close(hass: HomeAssistant, server: Any, call: Any, refresh: Any) -> None:

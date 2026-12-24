@@ -2,6 +2,8 @@
 
 import hashlib
 
+import segno
+
 from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er, instance_id
@@ -54,6 +56,11 @@ def shown_name(name: str | None, privacy: str) -> str | None:
     if not name or privacy == NAMES_HIDDEN:
         return None
     return name if privacy == NAMES_FULL else f"{name[0].upper()}."
+
+
+def qr_image(url: str) -> str:
+    """Return a QR code that a web page can show."""
+    return segno.make_qr(url, error="m").svg_data_uri(scale=4, border=2, light="#fff")
 
 
 def share_url(url: str, medium: str) -> str:

@@ -1,0 +1,94 @@
+blueprint:
+  name: "List or Pick: vote by phone"
+  description: >-
+    When a pick starts, everyone at home who can vote gets a notification with a button for
+    each option. One tap votes. People who haven't voted are asked again shortly before the
+    pick closes.
+
+
+    Set a notification action for each voter first, on the List or Pick integration's page.
+    Voters without one are skipped.
+  domain: automation
+  author: List or Pick
+  source_url: https://github.com/List-or-Pick/ha-list-or-pick/blob/main/blueprints/automation/list_or_pick/household_vote_by_phone.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    activity:
+      name: Activity
+      description: The Activity entity of your List or Pick account.
+      selector:
+        entity:
+          filter:
+            integration: list_or_pick
+            domain: event
+    only_home:
+      name: Only people who are home
+      description: Don't ask people who are away.
+      default: false
+      selector:
+        boolean:
+    ask_again:
+      name: Ask again before it closes
+      description: How long before is set in the options of the List or Pick integration.
+      default: true
+      selector:
+        boolean:
+
+mode: queued
+max: 20
+
+triggers:
+  - trigger: state
+    entity_id: !input activity
+    not_to: unavailable
+    id: activity
+  - trigger: event
+    event_type: mobile_app_notification_action
+    id: button
+
+variables:
+  only_home: !input only_home
+  ask_again: !input ask_again
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: button
+          - condition: template
+            value_template: "{{ trigger.event.data.action | default('') is match('LOP_VOTE:') }}"
+        sequence:
+          - action: list_or_pick.vote
+            data:
+              vote_action: "{{ trigger.event.data.action }}"
+      - conditions:
+          - condition: trigger
+            id: activity
+          - condition: template
+            value_template: >-
+              {{ trigger.from_state is not none
+                 and trigger.from_state.state not in ['unavailable', trigger.to_state.state]
+                 and (trigger.to_state.attributes.event_type == 'pick_started'
+                      or (ask_again and trigger.to_state.attributes.event_type == 'closing_soon')) }}
+        sequence:
+          - action: list_or_pick.get_vote_requests
+            data:
+              pick: "{{ trigger.to_state.attributes.list_id }}"
+            response_variable: votes
+          - repeat:
+              for_each: >-
+                {% set ns = namespace(ask=[]) %}
+                {% for request in votes.requests
+                   if request.notify_action and (not only_home or is_state(request.person, 'home')) %}
+                  {% set ns.ask = ns.ask + [request] %}
+                {% endfor %}
+                {{ ns.ask }}
+              sequence:
+                - action: "{{ repeat.item.notify_action }}"
+                  # A phone that can't be reached must not stop the others
+                  continue_on_error: true
+                  data:
+                    title: "{{ repeat.item.title }}"
+                    message: "{{ repeat.item.message }}"
+                    data: "{{ repeat.item.data }}"

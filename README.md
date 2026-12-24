@@ -89,6 +89,38 @@ data:
   closes_in: "02:00:00"
 ```
 
+## The Tonight card
+
+The card comes with the integration, so there is nothing else to install. Edit a dashboard, add a
+card and search for **List or Pick: Tonight**. If it isn't there right after installing, refresh the
+browser.
+
+It shows the open pick that closes soonest. Tap who you are, tap your choice, and confirm. With
+several open picks you can switch between them. When a pick is decided, the winner takes over the
+card. Administrators can start a new pick and break ties on the card.
+
+```yaml
+type: custom:list-or-pick-tonight
+entity: sensor.list_or_pick_alex_tonight
+theme: brand # or ha, to use the colors of your Home Assistant theme
+```
+
+To keep someone off a shared dashboard, turn off **Can vote on a shared dashboard** for that voter.
+
+## Ready-made automations
+
+The [`blueprints`](blueprints/automation/list_or_pick) folder has three automations. Copy them to
+`config/blueprints/automation/list_or_pick`, then go to **Settings > Automations & scenes >
+Blueprints**.
+
+| Blueprint | What it does |
+|---|---|
+| Vote by phone | Sends everyone a notification with a button for each option, and asks again before the pick closes |
+| Winner moment | Pulses the lights gold and announces the winner on a speaker |
+| Weekly pick night | Starts a pick every week, with ideas from a to-do list, when enough people are home |
+
+For **Vote by phone**, set a notification action for each voter on the integration's page first.
+
 ## Updates
 
 The integration asks List or Pick for changes. It asks more often while a vote is running and less

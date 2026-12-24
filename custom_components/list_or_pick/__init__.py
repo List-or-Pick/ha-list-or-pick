@@ -12,6 +12,7 @@ from .const import CONF_SERVER, DOMAIN, LOGGER, SERVERS
 from .coordinator import ListOrPickConfigEntry, ListOrPickCoordinator
 from .pylistorpick import ListOrPickClient, ListOrPickError
 from .services import async_setup_services
+from .tonight_card import async_setup_card
 from .util import async_user_agent, async_version
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -29,6 +30,7 @@ PLATFORMS = [
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the actions."""
     async_setup_services(hass)
+    await async_setup_card(hass)
     return True
 
 

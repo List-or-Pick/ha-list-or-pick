@@ -22,6 +22,7 @@ CONF_PERSON = "person"
 CONF_DISPLAY_NAME = "display_name"
 CONF_IS_ACCOUNT_HOLDER = "is_account_holder"
 CONF_NOTIFY_ACTION = "notify_action"
+CONF_TABLET_VOTING = "tablet_voting"
 CONF_VOTER_KEY = "voter_key"
 # Server limit on a voter's name
 MAX_VOTER_NAME = 50

@@ -63,6 +63,10 @@ vote:
 
 get_picks:
   fields:
+    include_qr:
+      default: false
+      selector:
+        boolean:
     config_entry_id: *config_entry_id
 
 get_vote_requests:

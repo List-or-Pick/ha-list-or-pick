@@ -46,6 +46,7 @@ from .const import (
     CONF_PERSON,
     CONF_SERVER,
     CONF_SHOW,
+    CONF_TABLET_VOTING,
     CONF_VOTER_KEY,
     CONF_VOTER_NAMES,
     DEFAULT_CLOSING_SOON_MINUTES,
@@ -481,6 +482,7 @@ class VoterSubentryFlow(ConfigSubentryFlow):
                     CONF_PERSON: person,
                     CONF_DISPLAY_NAME: name,
                     CONF_IS_ACCOUNT_HOLDER: user_input[CONF_IS_ACCOUNT_HOLDER],
+                    CONF_TABLET_VOTING: user_input[CONF_TABLET_VOTING],
                     CONF_VOTER_KEY: key,
                 }
                 if notify := user_input.get(CONF_NOTIFY_ACTION):
@@ -500,6 +502,7 @@ class VoterSubentryFlow(ConfigSubentryFlow):
         fields |= {
             vol.Optional(CONF_DISPLAY_NAME): TextSelector(),
             vol.Required(CONF_IS_ACCOUNT_HOLDER, default=False): BooleanSelector(),
+            vol.Required(CONF_TABLET_VOTING, default=True): BooleanSelector(),
             vol.Optional(CONF_NOTIFY_ACTION): SelectSelector(
                 SelectSelectorConfig(
                     options=[

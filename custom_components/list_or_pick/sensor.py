@@ -37,13 +37,20 @@ class AccountSensorDescription(SensorEntityDescription):
 
 def _tonight(coordinator: ListOrPickCoordinator) -> dict[str, Any]:
     if (pick := coordinator.featured_pick) is None:
-        return {"phase": "none"}
+        return {
+            "phase": "none",
+            "config_entry_id": coordinator.config_entry.entry_id,
+        }
     return {
         "phase": PHASES.get(pick.status, pick.status.lower()),
         "list_id": pick.id,
         "closes_at": pick.due_date,
         "winner": pick.winner.name if pick.winner else None,
         "share_url": pick.share_url,
+        # The card asks for the details when one of these changes
+        "total_votes": sum(each.votes.total for each in coordinator.picks.values()),
+        "open_picks": sum(each.is_open for each in coordinator.picks.values()),
+        "config_entry_id": coordinator.config_entry.entry_id,
     }
 
 
@@ -163,7 +170,9 @@ class AccountSensor(AccountEntity, SensorEntity):
     """A sensor about the account."""
 
     entity_description: AccountSensorDescription
-    _unrecorded_attributes = frozenset({"share_url"})
+    _unrecorded_attributes = frozenset(
+        {"config_entry_id", "open_picks", "share_url", "total_votes"}
+    )
 
     @property
     @override

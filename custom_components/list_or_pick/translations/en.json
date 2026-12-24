@@ -71,13 +71,15 @@
             "person": "Person",
             "display_name": "Name to show",
             "is_account_holder": "Owns the connected account",
-            "notify_action": "Notification action"
+            "notify_action": "Notification action",
+            "tablet_voting": "Can vote on a shared dashboard"
           },
           "data_description": {
             "person": "Who votes.",
             "display_name": "Names are shown to the pick's creator and other voters. Leave empty to use the person's name.",
             "is_account_holder": "Turn this on for the one person whose List or Pick account is connected. Their votes count as votes from that account.",
-            "notify_action": "The action that sends a notification to this person's phone. Automations use it to ask for a vote."
+            "notify_action": "The action that sends a notification to this person's phone. Automations use it to ask for a vote.",
+            "tablet_voting": "Shows this person on the Tonight card. Turn it off for someone who only votes on their own phone."
           }
         },
         "reconfigure": {
@@ -85,12 +87,14 @@
           "data": {
             "display_name": "Name to show",
             "is_account_holder": "Owns the connected account",
-            "notify_action": "Notification action"
+            "notify_action": "Notification action",
+            "tablet_voting": "Can vote on a shared dashboard"
           },
           "data_description": {
             "display_name": "Names are shown to the pick's creator and other voters. Leave empty to use the person's name.",
             "is_account_holder": "Turn this on for the one person whose List or Pick account is connected. Their votes count as votes from that account.",
-            "notify_action": "The action that sends a notification to this person's phone. Automations use it to ask for a vote."
+            "notify_action": "The action that sends a notification to this person's phone. Automations use it to ask for a vote.",
+            "tablet_voting": "Shows this person on the Tonight card. Turn it off for someone who only votes on their own phone."
           }
         }
       },
@@ -324,6 +328,10 @@
         "config_entry_id": {
           "name": "Account",
           "description": "The List or Pick account to use. Only needed when more than one is connected."
+        },
+        "include_qr": {
+          "name": "Include QR codes",
+          "description": "Adds a voting QR code to every pick, as an image that a dashboard card can show."
         }
       }
     },

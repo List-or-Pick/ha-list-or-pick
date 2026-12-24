@@ -1,0 +1,148 @@
+blueprint:
+  name: "List or Pick: weekly pick night"
+  description: >-
+    Starts a pick at a set time every week when enough people are home. The options are the
+    first items of a to-do list, or the ones you enter here.
+
+
+    Free accounts include 3 lists a month, enough for weekly most months. Nothing starts when
+    no lists are left.
+  domain: automation
+  author: List or Pick
+  source_url: https://github.com/List-or-Pick/ha-list-or-pick/blob/main/blueprints/automation/list_or_pick/weekly_pick_night.yaml
+  homeassistant:
+    min_version: 2026.11.0
+  input:
+    lists_left:
+      name: Lists left
+      description: The Lists left sensor of the List or Pick account that starts the pick.
+      selector:
+        entity:
+          filter:
+            integration: list_or_pick
+            domain: sensor
+    title:
+      name: Title
+      default: "Movie night: what are we watching?"
+      selector:
+        text:
+    days:
+      name: Days
+      default: [thu]
+      selector:
+        select:
+          multiple: true
+          options:
+            - { value: mon, label: Monday }
+            - { value: tue, label: Tuesday }
+            - { value: wed, label: Wednesday }
+            - { value: thu, label: Thursday }
+            - { value: fri, label: Friday }
+            - { value: sat, label: Saturday }
+            - { value: sun, label: Sunday }
+    time:
+      name: Time
+      default: "19:00:00"
+      selector:
+        time:
+    closes_in:
+      name: Voting stays open for
+      default:
+        hours: 2
+      selector:
+        duration:
+    backlog:
+      name: To-do list with ideas
+      description: The first three open items become the options, in order.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: todo
+    options:
+      name: Options
+      description: Two or three options, for when there is no to-do list or it has fewer than two items.
+      default: []
+      selector:
+        text:
+          multiple: true
+    people:
+      name: People
+      description: Leave empty to start the pick whoever is home.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: person
+    people_home:
+      name: How many of them have to be home
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 10
+          mode: box
+    notify:
+      name: When a pick can't start
+      description: What to do when no lists are left or there are fewer than two options.
+      default: []
+      selector:
+        action:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input time
+
+variables:
+  lists_left: !input lists_left
+  backlog: !input backlog
+  fixed_options: !input options
+  people: !input people
+  people_home: !input people_home
+
+conditions:
+  - condition: time
+    weekday: !input days
+  - condition: template
+    value_template: >-
+      {{ people | count == 0
+         or people | select('is_state', 'home') | list | count >= people_home }}
+  - condition: template
+    value_template: "{{ states(lists_left) != 'unavailable' }}"
+
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ backlog | count > 0 }}"
+    then:
+      - action: todo.get_items
+        target:
+          entity_id: "{{ backlog[0] }}"
+        data:
+          status: needs_action
+        response_variable: ideas
+  - variables:
+      ideas_found: >-
+        {{ ideas[backlog[0]]['items'] | map(attribute='summary') | unique | list
+           if ideas is defined else [] }}
+      choices: "{{ (ideas_found if ideas_found | count >= 2 else fixed_options)[:3] }}"
+      # Without a monthly limit the sensor is unknown
+      reason: >-
+        {% if states(lists_left) == '0' %}No lists are left this month.
+        {% elif choices | count < 2 %}There are fewer than two options.
+        {% endif %}
+  - if:
+      - condition: template
+        value_template: "{{ reason != '' }}"
+    then: !input notify
+    else:
+      - action: list_or_pick.create_pick
+        data:
+          config_entry_id: "{{ config_entry_id(lists_left) }}"
+          title: !input title
+          options: "{{ choices }}"
+          closes_in: !input closes_in

@@ -324,6 +324,23 @@ async def test_diagnostics(hass: HomeAssistant, loaded: Any, hass_client: Any) -
     assert result["snapshot"]["picks"][0]["status"] == "ACTIVE"
 
 
+async def test_card(
+    hass: HomeAssistant, server: Any, entry: Any, hass_client: Any
+) -> None:
+    hass.config.components.add("frontend")
+    with patch(
+        "custom_components.list_or_pick.tonight_card.add_extra_js_url"
+    ) as add_url:
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    url = add_url.call_args.args[1]
+    client = await hass_client()
+    response = await client.get(url)
+    assert response.status == HTTPStatus.OK
+    assert "list-or-pick-tonight" in await response.text()
+    assert (await client.get("/list_or_pick/card/outfit.woff2")).status == HTTPStatus.OK
+
+
 async def test_unchanged_is_cheap(
     hass: HomeAssistant, server: Any, loaded: Any, refresh: Any
 ) -> None:

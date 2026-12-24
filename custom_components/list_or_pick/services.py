@@ -26,13 +26,14 @@ from .const import DOMAIN, VOTE_ACTION_PREFIX
 from .coordinator import ListOrPickConfigEntry, ListOrPickCoordinator
 from .pylistorpick import Option, Pick
 from .pylistorpick.models import GROUP, TIE_PENDING
-from .util import picked_by, share_url
+from .util import picked_by, qr_image, share_url
 from .voters import HouseholdVoter, household
 
 ATTR_CLOSES_AT = "closes_at"
 ATTR_CLOSES_IN = "closes_in"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_DESCRIPTION = "description"
+ATTR_INCLUDE_QR = "include_qr"
 ATTR_LINK = "link"
 ATTR_MODE = "mode"
 ATTR_OPTION = "option"
@@ -293,6 +294,7 @@ def _describe(coordinator: ListOrPickCoordinator, pick: Pick) -> dict[str, Any]:
                 "name": voter.name,
                 "voted": voter.has_voted(pick),
                 "can_vote": voter.can_vote(pick),
+                "tablet_voting": voter.tablet_voting,
             }
             for voter in household(coordinator.config_entry)
         ],
@@ -308,12 +310,33 @@ def _describe(coordinator: ListOrPickCoordinator, pick: Pick) -> dict[str, Any]:
 
 
 async def _async_get_picks(call: ServiceCall) -> ServiceResponse:
-    picks: list[JsonValueType] = [
+    coordinators = _coordinators(call)
+    picks = [
         _describe(coordinator, pick)
-        for coordinator in _coordinators(call)
+        for coordinator in coordinators
         for pick in coordinator.picks.values()
     ]
-    return {"picks": picks}
+    accounts: list[dict[str, Any]] = [
+        {
+            "config_entry_id": coordinator.config_entry.entry_id,
+            "name": coordinator.data.account.display_name,
+            "lists_left": coordinator.data.account.remaining,
+            "monthly_limit": coordinator.data.account.monthly_limit,
+            "resets_at": _iso(coordinator.data.account.resets_at),
+            "start_url": share_url(f"{coordinator.website}/get", "card"),
+        }
+        for coordinator in coordinators
+    ]
+    if call.data[ATTR_INCLUDE_QR]:
+
+        def add_qr() -> None:
+            for pick in picks:
+                pick["qr_image"] = qr_image(share_url(pick["share_url"], "card"))
+            for account in accounts:
+                account["start_qr_image"] = qr_image(account["start_url"])
+
+        await call.hass.async_add_executor_job(add_qr)
+    return {"accounts": [*accounts], "picks": [*picks]}
 
 
 async def _async_get_vote_requests(call: ServiceCall) -> ServiceResponse:
@@ -409,7 +432,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
     for name, handler, schema, response in (
         ("create_pick", _async_create_pick, CREATE_PICK_SCHEMA, optional),
         ("vote", _async_vote, VOTE_SCHEMA, none),
-        ("get_picks", _async_get_picks, vol.Schema(ENTRY), only),
+        (
+            "get_picks",
+            _async_get_picks,
+            vol.Schema(
+                {**ENTRY, vol.Optional(ATTR_INCLUDE_QR, default=False): cv.boolean}
+            ),
+            only,
+        ),
         ("get_vote_requests", _async_get_vote_requests, vol.Schema(PICK), only),
         ("close", _async_close, vol.Schema({**PICK, **option}), none),
         (

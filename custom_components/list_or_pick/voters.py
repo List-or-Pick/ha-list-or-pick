@@ -9,6 +9,7 @@ from .const import (
     CONF_IS_ACCOUNT_HOLDER,
     CONF_NOTIFY_ACTION,
     CONF_PERSON,
+    CONF_TABLET_VOTING,
     CONF_VOTER_KEY,
     SUBENTRY_VOTER,
 )
@@ -25,6 +26,7 @@ class HouseholdVoter:
     is_account_holder: bool
     notify_action: str | None
     key: str
+    tablet_voting: bool
 
     def has_voted(self, pick: Pick) -> bool:
         """Return whether they voted on a pick."""
@@ -64,6 +66,7 @@ def household(entry: ConfigEntry) -> list[HouseholdVoter]:
             is_account_holder=subentry.data[CONF_IS_ACCOUNT_HOLDER],
             notify_action=subentry.data.get(CONF_NOTIFY_ACTION),
             key=subentry.data[CONF_VOTER_KEY],
+            tablet_voting=subentry.data.get(CONF_TABLET_VOTING, True),
         )
         for subentry in entry.subentries.values()
         if subentry.subentry_type == SUBENTRY_VOTER
