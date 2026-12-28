@@ -272,6 +272,7 @@ def _describe(coordinator: ListOrPickCoordinator, pick: Pick) -> dict[str, Any]:
         "mode": pick.picker_mode.lower(),
         "status": pick.status.lower(),
         "my_role": pick.my_role,
+        "creator_name": pick.creator_name,
         "closes_at": _iso(pick.due_date),
         "completed_at": _iso(pick.completed_at),
         "winner": pick.winner.name if pick.winner else None,

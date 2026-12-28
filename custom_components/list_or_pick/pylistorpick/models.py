@@ -161,6 +161,7 @@ class Pick:
     completed_at: datetime | None
     share_url: str
     my_role: str | None
+    creator_name: str | None
     can_vote: bool
     can_cast_household_votes: bool
     can_close: bool
@@ -211,6 +212,7 @@ class Pick:
             completed_at=parse_time(data.get("completedAt")),
             share_url=data["shareUrl"],
             my_role=data.get("myRole"),
+            creator_name=(data.get("creator") or {}).get("displayName"),
             can_vote=data.get("canVote", False),
             can_cast_household_votes=data.get("canCastHouseholdVotes", False),
             can_close=data.get("canClose", False),

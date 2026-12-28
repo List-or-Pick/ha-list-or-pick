@@ -117,7 +117,8 @@ browser.
 
 It shows the open pick that closes soonest. Tap who you are, tap your choice, and confirm. With
 several open picks you can switch between them. Once everyone at home has voted, the pick closes and
-the winner appears a few seconds later. You can [turn that off](#options). When a pick is decided, the winner takes over the
+the winner appears a few seconds later. You can [turn that off](#options). A pick that
+someone else made shows whose list it is, and can close before everyone at home has voted. When a pick is decided, the winner takes over the
 card. Administrators can start a new pick and break ties on the card.
 
 ```yaml

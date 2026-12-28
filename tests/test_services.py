@@ -183,6 +183,9 @@ async def test_get_picks(loaded: Any, call: Any) -> None:
     assert "qr_image" not in dinner
     assert dinner["options"][0]["image_url"].endswith("/api/photo/a")
     assert dinner["options"][0]["votes"] is None
+    # The card names whoever made a list that isn't this account's
+    assert (dinner["my_role"], dinner["creator_name"]) == ("creator", None)
+    assert (movie["my_role"], movie["creator_name"]) == ("recipient", "Beth")
     assert [(v["name"], v["can_vote"]) for v in movie["household"]] == [
         ("Alex", True),
         ("Sam", False),

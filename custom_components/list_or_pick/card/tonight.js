@@ -54,13 +54,14 @@ ha-card.ha {
 h2 { margin: 0; font: 700 24px/1.2 var(--lop-title); overflow-wrap: anywhere; }
 p { margin: 0; }
 .muted { color: var(--lop-muted); }
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.head > div { min-width: 0; }
+/* On a narrow card the switcher goes above the title. Reversed wrapping makes flex-end the top. */
+.head { display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 12px; }
+.head > :first-child { flex: 1 1 180px; min-width: 0; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; border: none; background: none; min-height: 44px; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--lop-gold); outline-offset: 2px; }
-.switcher { display: flex; align-items: center; white-space: nowrap; margin: -8px -8px 0 0; }
+.switcher { flex: none; display: flex; align-items: center; white-space: nowrap; margin: -8px -8px 0 auto; }
 .step { width: 44px; font-size: 26px; border-radius: 50%; }
 .options { display: grid; gap: 10px; }
 .option {
@@ -112,6 +113,12 @@ ha-card:not(.ha) .option.won small { left: 50%; transform: translateX(-50%); }
   position: absolute; top: 14px; left: 50%; z-index: 1; transform: translateX(-50%); padding: 4px 12px;
   border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ffd166, #f59e0b); color: #1a1a2e;
   font: 700 11px/1.3 var(--lop-body); letter-spacing: 0.08em; text-shadow: none; text-transform: uppercase; white-space: nowrap;
+}
+.meta { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.owner { font-weight: 700; color: var(--lop-text); overflow-wrap: anywhere; }
+.owner::before {
+  content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 5px; vertical-align: -2px; background: currentColor;
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 10c4.4 0 8 1.8 8 4v2H4v-2c0-2.2 3.6-4 8-4"/></svg>') center / contain no-repeat;
 }
 .people { display: flex; flex-wrap: wrap; gap: 6px; }
 .person {
@@ -217,6 +224,8 @@ const remaining = (closesAt) => {
   return `Closes in ${days} day${days > 1 ? "s" : ""}`;
 };
 
+const isTheirs = (pick) => !!pick.my_role && pick.my_role !== "creator";
+
 const howPicked = (pick) => {
   const votes = pick.options.map((option) => option.votes ?? 0).sort((a, b) => b - a);
   const score = pick.total_votes > 1 && pick.options.every((o) => o.votes !== null) ? `, ${votes.filter((v, i) => i < 2 || v).join("–")}` : "";
@@ -224,11 +233,15 @@ const howPicked = (pick) => {
     case "majority":
       return `Picked by vote${score}`;
     case "lister":
-      return `Decided by the list's creator${score}`;
+      return `Decided by ${(isTheirs(pick) && pick.creator_name) || "the list's creator"}${score}`;
     default:
       return "Decided";
   }
 };
+
+/** Whose list this is, when someone else made it. This home can't close those. */
+const owner = (pick) =>
+  isTheirs(pick) ? (pick.creator_name ? `${pick.creator_name}'s list` : "Someone else's list") : null;
 
 class ListOrPickTonight extends HTMLElement {
   #hass;
@@ -539,7 +552,7 @@ class ListOrPickTonight extends HTMLElement {
           "div",
           {},
           el("h2", {}, pick.title),
-          pick.closes_at && el("p", { className: "muted", "data-closes": pick.closes_at }, remaining(pick.closes_at)),
+          this.#meta(),
         ),
         this.#switcher(),
       ),
@@ -587,6 +600,8 @@ class ListOrPickTonight extends HTMLElement {
                     ? "Everyone here voted. Picking the winner."
                     : "Everyone here voted. Waiting for the rest."
                   : "Waiting for votes.",
+            // Its creator, or the votes of the people they invited, can end it before everyone here has voted
+            isTheirs(pick) && pick.mode === "group" && able.length > 0 && " This list can close early, so vote soon.",
           ),
       this.#problem(),
       // A personal code counts as the same vote as this card. The open one is only for homes
@@ -596,6 +611,19 @@ class ListOrPickTonight extends HTMLElement {
         : !pick.household.length && this.#qr(pick.qr_image, "Scan to vote on your phone."),
       !option && this.#newPick("quiet"),
     ];
+  }
+
+  /** Whose list it is, if not this account's, and when it closes. */
+  #meta() {
+    const pick = this.#pick;
+    const whose = owner(pick);
+    if (!whose && !pick.closes_at) return null;
+    return el(
+      "p",
+      { className: "muted meta" },
+      whose && el("span", { className: "owner" }, whose),
+      pick.closes_at && el("span", { "data-closes": pick.closes_at }, remaining(pick.closes_at)),
+    );
   }
 
   #avatar(voter, selected) {
@@ -651,7 +679,13 @@ class ListOrPickTonight extends HTMLElement {
               `Go with ${option.name}`,
             ),
           )
-        : el("p", { className: "muted" }, decides ? "Tap the winner to break it." : "The list's creator breaks the tie."),
+        : el(
+            "p",
+            { className: "muted" },
+            decides
+              ? "Tap the winner to break it."
+              : `${(isTheirs(pick) && pick.creator_name) || "The list's creator"} breaks the tie.`,
+          ),
       this.#problem(),
     ];
   }

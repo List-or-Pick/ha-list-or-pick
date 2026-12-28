@@ -70,6 +70,7 @@ SINGLE_PICK = {
     "options": [{"id": "m1", "name": "Up"}, {"id": "m2", "name": "Up"}],
     "shareUrl": f"https://listorpick.com/pick/{SINGLE_ID}",
     "myRole": "recipient",
+    "creator": {"userId": "beth", "displayName": "Beth"},
     "canVote": True,
     "canRemind": True,
     "votes": {"total": 0, "showResults": False, "hasVoted": False},
