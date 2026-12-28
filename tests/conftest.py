@@ -71,6 +71,7 @@ SINGLE_PICK = {
     "shareUrl": f"https://listorpick.com/pick/{SINGLE_ID}",
     "myRole": "recipient",
     "creator": {"userId": "beth", "displayName": "Beth"},
+    "closeWhenAllVoted": True,
     "canVote": True,
     "canRemind": True,
     "votes": {"total": 0, "showResults": False, "hasVoted": False},

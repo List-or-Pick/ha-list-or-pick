@@ -186,6 +186,9 @@ async def test_get_picks(loaded: Any, call: Any) -> None:
     # The card names whoever made a list that isn't this account's
     assert (dinner["my_role"], dinner["creator_name"]) == ("creator", None)
     assert (movie["my_role"], movie["creator_name"]) == ("recipient", "Beth")
+    # Servers that don't send it never close a list early
+    assert dinner["close_when_all_voted"] is False
+    assert movie["close_when_all_voted"] is True
     assert [(v["name"], v["can_vote"]) for v in movie["household"]] == [
         ("Alex", True),
         ("Sam", False),

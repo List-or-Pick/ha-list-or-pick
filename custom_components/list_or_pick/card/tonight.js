@@ -600,8 +600,12 @@ class ListOrPickTonight extends HTMLElement {
                     ? "Everyone here voted. Picking the winner."
                     : "Everyone here voted. Waiting for the rest."
                   : "Waiting for votes.",
-            // Its creator, or the votes of the people they invited, can end it before everyone here has voted
-            isTheirs(pick) && pick.mode === "group" && able.length > 0 && " This list can close early, so vote soon.",
+            // It doesn't wait for people who only vote here, because its creator didn't invite them
+            isTheirs(pick) &&
+              pick.mode === "group" &&
+              pick.close_when_all_voted &&
+              able.length > 0 &&
+              " This list can close early, so vote soon.",
           ),
       this.#problem(),
       // A personal code counts as the same vote as this card. The open one is only for homes

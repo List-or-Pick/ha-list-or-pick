@@ -156,6 +156,7 @@ class Pick:
     winner_picked_by: str | None
     requires_tie_break: bool
     due_date: datetime | None
+    close_when_all_voted: bool
     expires_at: datetime | None
     created_at: datetime | None
     completed_at: datetime | None
@@ -207,6 +208,7 @@ class Pick:
             winner_picked_by=data.get("winnerPickedBy"),
             requires_tie_break=data.get("requiresTieBreak", False),
             due_date=parse_time(data.get("dueDate")),
+            close_when_all_voted=data.get("closeWhenAllVoted", False),
             expires_at=parse_time(data.get("expiresAt")),
             created_at=parse_time(data.get("createdAt")),
             completed_at=parse_time(data.get("completedAt")),

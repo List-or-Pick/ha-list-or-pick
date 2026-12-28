@@ -274,6 +274,7 @@ def _describe(coordinator: ListOrPickCoordinator, pick: Pick) -> dict[str, Any]:
         "my_role": pick.my_role,
         "creator_name": pick.creator_name,
         "closes_at": _iso(pick.due_date),
+        "close_when_all_voted": pick.close_when_all_voted,
         "completed_at": _iso(pick.completed_at),
         "winner": pick.winner.name if pick.winner else None,
         "picked_by": picked_by(pick),
