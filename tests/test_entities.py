@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
 
 from custom_components.list_or_pick.const import DOMAIN
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.util import dt as dt_util
@@ -119,6 +119,7 @@ async def test_events(
 ) -> None:
     seen: list[tuple[str, str]] = []
 
+    @callback
     def on_change(event: Any) -> None:
         if event.data["entity_id"] == ACTIVITY and event.data["new_state"]:
             new = event.data["new_state"]
@@ -325,19 +326,41 @@ async def test_remove(
     assert len(server.calls("DELETE", f"{API}/tokens/self")) == 1
 
 
-async def test_diagnostics(hass: HomeAssistant, loaded: Any, hass_client: Any) -> None:
+async def test_diagnostics(
+    hass: HomeAssistant, server: Any, loaded: Any, refresh: Any, hass_client: Any
+) -> None:
+    server.pick["selectedOptionId"] = "place-tacos"
+    server.pick["options"][0]["id"] = "place-tacos"
+    server.pick["votes"] = {
+        "total": 2,
+        "myVote": "place-tacos",
+        "counts": [{"optionId": "place-tacos", "count": 2}],
+        "voters": [{"displayName": "Mo"}],
+        "household": [
+            {"voterKey": "key-sam", "voterName": "Sam", "optionId": "place-tacos"}
+        ],
+    }
+    await refresh()
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded)
     text = str(result)
     for secret in (
         TOKEN,
         "Alex",
         "Sam",
+        "Beth",
+        "'Mo'",
         "key-sam",
         "Tacos",
+        "place-tacos",
+        "/api/photo",
         "listorpick.com/pick",
+        # Whoever has the id of a pick can open it
+        GROUP_ID,
+        SINGLE_ID,
     ):
         assert secret not in text
-    assert result["snapshot"]["picks"][0]["status"] == "ACTIVE"
+    pick = result["snapshot"]["picks"][0]
+    assert (pick["status"], pick["votes"]["total"]) == ("ACTIVE", 2)
 
 
 async def test_card(

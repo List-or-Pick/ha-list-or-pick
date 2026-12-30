@@ -20,9 +20,18 @@ TO_REDACT = {
     CONF_VOTER_KEY,
     "user_id",
     "voter_name",
+    "creator_name",
     "name",
     "title",
     "share_url",
+    "image_url",
+    # A pick's id is all it takes to open the pick
+    "id",
+    # An option's id can name the place or movie
+    "selected_option_id",
+    "my_vote",
+    "option_id",
+    "counts",
 }
 
 
